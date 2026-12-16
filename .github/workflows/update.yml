@@ -32,11 +32,11 @@ jobs:
       - run: npm ci
       - run: npm test
 
-      - name: Restore saved claims from the data branch
+      - name: Restore saved headlines from the data branch
         run: |
           mkdir -p data
           if git fetch --depth=1 origin data; then
-            for f in claims.json players.json; do git show "origin/data:$f" > "data/$f" 2>/dev/null || rm -f "data/$f"; done
+            for f in items.json players.json; do git show "origin/data:$f" > "data/$f" 2>/dev/null || rm -f "data/$f"; done
           else
             echo "No data branch yet, starting fresh"
           fi
@@ -44,7 +44,7 @@ jobs:
       - name: Fetch feeds and score sources
         run: node scripts/update.mjs
 
-      - name: Save claims to the data branch
+      - name: Save headlines to the data branch
         env:
           TOKEN: ${{ github.token }}
         run: |

@@ -54,41 +54,48 @@ async function loadPlayers() {
 
 async function main() {
   const players = await loadPlayers();
-  const claims = readJson(path.join(DATA, "claims.json"), []);
-  const have = new Set(claims.map((c) => c.id));
+  // Raw headlines are kept (items.json) and re-read every run, so better reading rules apply to the past too.
+  const items = readJson(path.join(DATA, "items.json"), []);
+  const haveLink = new Set(items.map((i) => i.feed + "|" + i.link));
   const status = [];
   let added = 0;
 
   await Promise.all(cfg.feeds.map(async (feed) => {
-    const st = { id: feed.id, outlet: feed.outlet, ok: false, items: 0, claims: 0 };
+    const st = { id: feed.id, outlet: feed.outlet, ok: false, items: 0 };
     status.push(st);
     try {
       const xml = FIX ? fs.readFileSync(path.join(FIX, feed.id + ".xml"), "utf8") : await fetchText(feed.url);
-      const items = parseFeed(xml);
-      st.ok = true; st.items = items.length;
-      for (const it of items) {
-        if (!it.title || !it.link) continue;
-        if (/\bgossip\b/i.test(it.title) && feed.kind !== "Aggregator") continue; // round-ups of other papers' claims
-        const segs = feed.platform === "YouTube" ? it.title.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").split(/[!?+|:]|,\s|\s(?:and|AND|&)\s/).map((x) => x.trim()).filter((x) => x.length > 8) : [it.title];
-        for (const seg of segs) {
-        const x = extract(seg, it.summary, players);
-        if (!x) continue;
-        let author = feed.author || it.author || "";
-        author = author.replace(/^.*?@\S+\s*\((.*)\)\s*$/, "$1").replace(/\s+(at|in)\s+.*$/, "");
-        author = author.split(/\s*(?:,| and | & |\|)\s*/)[0].replace(/^by\s+/i, "").trim();
-        if (author.length > 40 || /\b(sport|staff|reporter|correspondent|agency|pa|reuters|media)\b/i.test(author)) author = "";
-        const id = crypto.createHash("sha1").update(it.link + "|" + x.playerKey).digest("hex").slice(0, 16);
-        st.claims++;
-        if (have.has(id)) continue;
-        have.add(id); added++;
-        claims.push({ id, feed: feed.id, outlet: feed.outlet, platform: feed.platform, author, src: sourceId(feed, author), title: seg, link: it.link,
-          date: new Date(Math.min(Date.parse(it.date) || NOW, NOW)).toISOString(), ...x });
-        }
+      const got = parseFeed(xml);
+      st.ok = true; st.items = got.length;
+      for (const it of got) {
+        if (!it.title || !it.link || haveLink.has(feed.id + "|" + it.link)) continue;
+        haveLink.add(feed.id + "|" + it.link); added++;
+        items.push({ feed: feed.id, title: it.title, summary: it.summary.slice(0, 200), link: it.link, author: it.author, date: new Date(Math.min(Date.parse(it.date) || NOW, NOW)).toISOString() });
       }
     } catch (e) {
       st.error = String(e.message || e).slice(0, 120);
     }
   }));
+
+  const claims = [];
+  const feedById = Object.fromEntries(cfg.feeds.map((f) => [f.id, f]));
+  for (const it of items) {
+    const feed = feedById[it.feed];
+    if (!feed) continue;
+    if (/\bgossip\b/i.test(it.title) && feed.kind !== "Aggregator") continue; // round-ups of other papers' claims
+    const segs = feed.platform === "YouTube" && !/here we go/i.test(it.title) ? it.title.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").split(/[!?+|:]|,\s|\s(?:and|AND|&)\s/).map((x) => x.trim()).filter((x) => x.length > 8) : [it.title];
+    let author = feed.author || it.author || "";
+    author = author.replace(/^.*?@\S+\s*\((.*)\)\s*$/, "$1").replace(/\s+(at|in)\s+.*$/, "");
+    author = author.split(/\s*(?:,| and | & |\|)\s*/)[0].replace(/^by\s+/i, "").trim();
+    if (author.length > 40 || /\b(sport|staff|reporter|correspondent|agency|pa|reuters|media)\b/i.test(author)) author = "";
+    for (const seg of segs) {
+      const x = extract(seg, it.summary, players);
+      if (!x) continue;
+      const id = crypto.createHash("sha1").update(it.link + "|" + x.playerKey).digest("hex").slice(0, 16);
+      claims.push({ id, feed: feed.id, outlet: feed.outlet, platform: feed.platform, author, src: sourceId(feed, author), title: seg, link: it.link, date: it.date, ...x });
+    }
+  }
+  const pruned = items.filter((i) => NOW - Date.parse(i.date) < 800 * 864e5);
 
   // Same source, same player, same stage within two days: keep the earliest.
   claims.sort((a, b) => a.date.localeCompare(b.date));
@@ -109,14 +116,14 @@ async function main() {
   const used = new Set(stories.flatMap((s) => s.c.map((c) => c.src)));
   const clubs = Object.fromEntries(Object.values(ALL).map((c) => [c.code, [c.name, c.color, c.pl ? 1 : 0]]));
 
-  writeJson(path.join(DATA, "claims.json"), kept);
+  writeJson(path.join(DATA, "items.json"), pruned);
   writeJson(path.join(OUT, "stories.json"), {
     generated: new Date(NOW).toISOString(), clubs, stories,
     sources: publicSources(sources).filter((s) => used.has(s.id) || s.settled > 0),
     feeds: status.sort((a, b) => a.id.localeCompare(b.id)),
     stats: { claims: kept.length, settled: confirmations.length, players: players.count },
   });
-  console.log(`feeds ok ${status.filter((s) => s.ok).length}/${status.length}, new claims ${added}, total ${kept.length}, stories ${stories.length}, confirmed ${confirmations.length}`);
+  console.log(`feeds ok ${status.filter((s) => s.ok).length}/${status.length}, new headlines ${added}, headlines kept ${pruned.length}, claims ${kept.length}, stories ${stories.length}, confirmed ${confirmations.length}`);
   for (const s of status) if (!s.ok) console.log(`  ! ${s.id}: ${s.error}`);
 }
 
