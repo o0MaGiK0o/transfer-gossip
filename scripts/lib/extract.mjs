@@ -6,12 +6,12 @@ export const STAGES = { I: "Interest", T: "Talks or bid", A: "Agreement", D: "Do
 
 const TRANSFER_RE = /\b(transfers?|sign|signed|signing|signs (for|on|a|deal)|bids?|target(s|ed|ing)?|loan|fee|talks|swoop|approach(es|ed)?|offers?|medical|here we go|agree(s|d|ment)?|personal terms|move (for|to)|interest(ed)? in|eye(s|ing)?|wants?|chase|race for|linked|release clause|exit|completes? (his |a |the )?(move|transfer|signing|switch|loan)|joins?|joined|snap(s|ped)? up|hijack|poach|pursuit|deal (for|to sign)|leaves? \S+( \S+)? for|monitor(s|ing)?|scout(s|ed|ing)?|enquir\w*|inquir\w*|close in|closing in|sale|rule[sd]? out|not for sale|£\d+(\.\d+)?m|€\d+(\.\d+)?m)\b/i;
 
-const NOT_TRANSFER_RE = /\b(new (contract|deal)|contract extension|extends? (his )?contract|signs? (a )?new|stays? until|injur(y|ed|ies)|ban(ned)?|charged|ticket|stadium|kit deal|sponsor|women'?s|women|wsl|u21|under-21|academy|preview|team news|player ratings|predicted line-?up|how to watch|live stream|quiz|fantasy|fpl|manager of the month|sacked|appointed (as )?(head coach|manager)|new manager|head coach|paper talk|live|blog|round-?up|every (done )?deal|ins and outs|winners and losers|ranked|ranking|best signings|worst signings|explained|verdict|takeaways|talking points|podcast|mailbag|q&a|quiz|tactical|watch:|hat-?trick|beat|beats|draw|draws|win over|defeat|thrash\w*|post-match|interview|relegation|takeover|consortium|press conference|reacts?|inside story|the story of|vote|files:|dilemma|audition|analysed|could sign|dream xi|xi|lines? up against|five|six|seven|eight|ten|top \d+|\d+ (players|targets|strikers|attackers|defenders|midfielders|signings|things)|everything we know|who is|what is|why|how)\b/i;
+const NOT_TRANSFER_RE = /\b(new (contract|deal)|contract extension|extends? (his )?contract|signs? (a )?new|stays? until|injur(y|ed|ies)|ban(ned)?|charged|ticket|stadium|kit deal|sponsor|women'?s|women|wsl|u21|under-21|academy|preview|team news|player ratings|predicted line-?up|how to watch|live stream|quiz|fantasy|fpl|manager of the month|sacked|appointed (as )?(head coach|manager)|new manager|head coach|paper talk|live|blog|round-?up|every (done )?deal|ins and outs|winners and losers|ranked|ranking|best signings|worst signings|explained|verdict|takeaways|talking points|podcast|mailbag|q&a|quiz|tactical|watch:|hat-?trick|return to action|returns? from injury|gears up|beat|beats|draw|draws|win over|defeat|thrash\w*|post-match|interview|relegation|takeover|consortium|press conference|reacts?|inside story|the story of|vote|files:|dilemma|audition|analysed|could sign|dream xi|xi|lines? up against|five|six|seven|eight|ten|top \d+|\d+ (players|targets|strikers|attackers|defenders|midfielders|signings|things)|everything we know|who is|what is|why|how)\b/i;
 
 const STAGE_RULES = [
   ["N", /\b(rule[sd]? out|not for sale|pull(s|ed)? out|collapse[sd]?|off the table|end(s|ed)? (their )?interest|turn(s|ed)? down|reject(s|ed)? (a )?move|snub(s|bed)?|stay(s|ing)? at|will not (sell|leave)|won'?t (sell|leave)|walk(s|ed)? away|abandon(s|ed)?|blocked|cool(s|ed)? interest|no longer|deal off|not happening|u-turn)\b/i],
   ["D", /\b(here we go|complete(s|d)? (his |a |the )?(move|transfer|signing|loan|switch)|completes?|sign(s|ed)? for|seal(s|ed)? (a |his )?(move|deal|transfer|switch)|confirm(s|ed)? (the )?(signing|arrival|deal)|unveil(s|ed)?|officially|done deal|has signed|have signed|joins (\p{Lu}|on loan)|joined (\p{Lu}|on loan)|signs? (a )?(\w+-year )?(deal|contract) (with|at)|arrives? at|loan move to|leaves? \S+( \S+)? for|confirm(s|ed)?\b.{0,40}\bsigning)\b/iu],
-  ["A", /\b(agree(s|d)?|agreement|close to|closing in|close(s)? in|on the verge|verge of|medical|personal terms|set to (join|sign|complete)|poised to|nearing|deal in place|fee agreed|terms agreed|green light|finalis(e|ing|ed)|finaliz(e|ing|ed)|advanced talks|imminent|edge closer)\b/i],
+  ["A", /\b(agree(s|d)?|agreement|close to|closing in|close(s)? in|on the verge|verge of|medical|personal terms|set to (join|sign|complete)|poised to|nearing|deal in place|fee agreed|terms agreed|green light|expected to (sign|join|complete)|finalis(e|ing|ed)|finaliz(e|ing|ed)|advanced talks|imminent|edge closer)\b/i],
   ["T", /\b(bids?|offers?|talks|negotiat\w*|approach(es|ed)?|submit(s|ted)?|tabled?|rejected|opening offer|enquir(y|ies|e|ed)|inquir(y|ies|e|ed)|contact|make move|launch(es|ed)?|in for|discussions?|£\d+|€\d+)\b/i],
 ];
 
@@ -56,7 +56,7 @@ function capRuns(text, clubs) {
     const gap = text.slice(lastEnd, m.index);
     lastEnd = m.index + m[0].length;
     if (run.length && /[^\s]/.test(gap)) flush(); // punctuation breaks a name
-    const cap = /^\p{Lu}/u.test(w) && !/^\p{Lu}{2,}$/u.test(w); // skip acronyms like PSG
+    const cap = /^\p{Lu}/u.test(w) && (!/^\p{Lu}{2,}$/u.test(w) || (/^\p{Lu}{2}$/u.test(w) && !clubWords.has(w) && /^\s+\p{Lu}\p{Ll}/u.test(text.slice(m.index + 2, m.index + 5)))); // skip acronyms like PSG, keep "JJ Gabriel"
     if (cap && !STOP.has(w) && !inClub(m.index) && !clubWords.has(w)) run.push({ w, i: m.index });
     else if (run.length && PARTICLES.has(w.toLowerCase())) run.push({ w, i: m.index });
     else flush();
@@ -110,7 +110,7 @@ export function extract(title, summary, players) {
     before = before.slice(-30);
     const after = text.slice(r.end, r.end + 25);
     if (/\b(sign|signs|signing|signing of|want|wants|eye|eyes|target|targets|for|chase|chasing|approach|land|lands|bid for|move for|interest in|on|in on|offer for|deal for|talks for|race for|swoop for|loan for|pursuit of|over|sale of|of|plot|plots|eyeing|monitor|monitoring|scout|scouting|snap up|hijack|poach|seal)\s*$/i.test(before)) score += 2;
-    if (/^\s*(to (join |sign for )?(\p{Lu})|joins?|completes?|signs? for|seals?|undergoes|medical|transfer|loan|move|deal|bid|exit|agrees?|set to (join|sign|leave|move))/iu.test(after)) score += 2;
+    if (/^\s*(to (join |sign for )?(\p{Lu})|joins?|completes?|signs? for|seals?|undergoes|medical|transfer|loan|move|deal|bid|exit|agrees?|set to (join|sign|leave|move)|expected to (join|sign|leave|move)|poised to|close to (join|sign|a move)|nears?|edges? closer|in talks)/iu.test(after)) score += 2;
     else if (/^\s*(set|close|has|have|is|could|would|will|in|on|keen|open|wants? (to )?(leave|join|move|exit))\b/i.test(after)) score += 1;
     if (/^\s*(says?|said|admits?|reveals?|insists?|confirms?|explains?|hails?|praises?|responds?|claims?|warns?|urges?|tells?|addresses|speaks|press conference|on why|believes?)\b/i.test(after)) score -= 4;
     if (/^\s*:\s*/.test(after)) score -= 2; // "Arteta: ..."
@@ -157,6 +157,8 @@ export function extract(title, summary, players) {
   // "Ipswich sign X" in a headline is a completed deal; "want to sign X" is not.
   if (stage === "I" && /\b(sign|signs for|signed|land|lands|landed|snap(s|ped)? up)\b/i.test(text) &&
       !/\b(to|want|wants|eye|eyes|could|plot|plots|keen|hope|hopes|try|plan|plans|consider|race|bid|chase|look|looking|ready|set|move|bid)\s+(\w+\s+)?(sign|land|snap)/i.test(text)) stage = "D";
+  // "expected to sign for", "set to join": not done yet.
+  if (stage === "D" && !/here we go/i.test(text) && /\b(expected|set|poised|close|closing in|could|would|wants?|keen|hopes?|plans?|ready|likely|nearing|edges? closer|bid|race|looking|eager|desperate|tipped|urged|told|backed|advised)\s+(\w+\s+)?to\b/i.test(text)) stage = "A";
   // "rejected bid" is still talks, not a dead deal.
   if (stage === "N" && /\b(reject(s|ed)? (a |an |their |opening )?(£|€|\$)?[\w-]*\s*(bid|offer))\b/i.test(text)) stage = "T";
 

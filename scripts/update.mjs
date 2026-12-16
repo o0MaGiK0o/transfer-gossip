@@ -112,6 +112,8 @@ async function main() {
     for (const seg of segs) {
       const x = extract(seg, it.summary, players);
       if (!x) continue;
+      // Bluesky posts are chattier than headlines: plain "interest" only counts when flagged as news.
+      if (feed.platform === "Bluesky" && x.stage === "I" && !/🚨|\bEXCL|BREAKING/i.test(it.title)) continue;
       const id = crypto.createHash("sha1").update(it.link + "|" + x.playerKey).digest("hex").slice(0, 16);
       claims.push({ id, feed: feed.id, outlet: feed.outlet, platform: feed.platform, author, src: sourceId(feed, author), title: seg, link: it.link, date: it.date, ...x });
     }
