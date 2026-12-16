@@ -1,0 +1,39 @@
+{
+  "_note": "tier = editorial starting point (1 best .. 5 worst) used only until a source has a track record. kind: Media, Journalist, Aggregator, Official. confirms = a 'completes/signs' story from this feed counts as official confirmation.",
+  "tierPrior": { "1": 85, "2": 70, "3": 50, "4": 30, "5": 15, "unrated": 40 },
+  "feeds": [
+    { "id": "bbc", "outlet": "BBC Sport", "tier": 1, "kind": "Media", "confirms": true, "platform": "Article", "url": "https://feeds.bbci.co.uk/sport/football/rss.xml" },
+    { "id": "bbc-pl", "outlet": "BBC Sport", "tier": 1, "kind": "Media", "confirms": true, "platform": "Article", "url": "https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml" },
+    { "id": "sky", "outlet": "Sky Sports", "tier": 1, "kind": "Media", "confirms": true, "platform": "Article", "url": "https://www.skysports.com/rss/11095" },
+    { "id": "sky-transfers", "outlet": "Sky Sports", "tier": 1, "kind": "Media", "confirms": true, "platform": "Article", "url": "https://www.skysports.com/rss/12040" },
+    { "id": "athletic", "outlet": "The Athletic", "tier": 1, "kind": "Media", "platform": "Article", "url": "https://www.nytimes.com/athletic/rss/football/" },
+    { "id": "athletic-pl", "outlet": "The Athletic", "tier": 1, "kind": "Media", "platform": "Article", "url": "https://www.nytimes.com/athletic/rss/football/premier-league/" },
+    { "id": "romano-yt", "outlet": "Fabrizio Romano", "author": "Fabrizio Romano", "tier": 1, "kind": "Journalist", "platform": "YouTube", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCX1em-uaFMS02Rrk_Bowyng" },
+    { "id": "guardian-tw", "outlet": "The Guardian", "tier": 2, "kind": "Media", "platform": "Article", "url": "https://www.theguardian.com/football/transfer-window/rss" },
+    { "id": "guardian-pl", "outlet": "The Guardian", "tier": 2, "kind": "Media", "platform": "Article", "url": "https://www.theguardian.com/football/premierleague/rss" },
+    { "id": "telegraph", "outlet": "The Telegraph", "tier": 2, "kind": "Media", "platform": "Article", "url": "https://www.telegraph.co.uk/football/rss.xml" },
+    { "id": "espn", "outlet": "ESPN", "tier": 2, "kind": "Media", "platform": "Article", "url": "https://www.espn.com/espn/rss/soccer/news" },
+    { "id": "independent", "outlet": "The Independent", "tier": 3, "kind": "Media", "platform": "Article", "url": "https://www.independent.co.uk/sport/football/transfers/rss" },
+    { "id": "standard", "outlet": "Evening Standard", "tier": 3, "kind": "Media", "platform": "Article", "url": "https://www.standard.co.uk/sport/football/rss" },
+    { "id": "mail", "outlet": "Daily Mail", "tier": 3, "kind": "Media", "platform": "Article", "url": "https://www.dailymail.co.uk/sport/football/index.rss" },
+    { "id": "talksport", "outlet": "talkSPORT", "tier": 3, "kind": "Media", "platform": "Article", "url": "https://talksport.com/football/transfer-rumours/feed/" },
+    { "id": "mirror", "outlet": "The Mirror", "tier": 4, "kind": "Media", "platform": "Article", "url": "https://www.mirror.co.uk/sport/football/transfer-news/?service=rss" },
+    { "id": "sun", "outlet": "The Sun", "tier": 4, "kind": "Media", "platform": "Article", "url": "https://www.thesun.co.uk/topic/transfer-news/feed/" },
+    { "id": "f365", "outlet": "Football365", "tier": 4, "kind": "Aggregator", "platform": "Article", "url": "https://www.football365.com/transfer-gossip/feed" },
+    { "id": "caughtoffside", "outlet": "CaughtOffside", "tier": 5, "kind": "Aggregator", "platform": "Article", "url": "https://www.caughtoffside.com/tags/transfer-news-rumours/feed/" }
+  ],
+  "journalists": {
+    "David Ornstein": { "tier": 1, "role": "Football news correspondent" },
+    "Fabrizio Romano": { "tier": 1, "role": "Transfer reporter" },
+    "Simon Stone": { "tier": 1, "role": "Chief football news reporter" },
+    "Kaveh Solhekol": { "tier": 1, "role": "Chief reporter" },
+    "Sami Mokbel": { "tier": 2, "role": "Football news reporter" },
+    "Dharmesh Sheth": { "tier": 2, "role": "Transfer correspondent" },
+    "Matt Law": { "tier": 2, "role": "Chief football news correspondent" },
+    "John Percy": { "tier": 2, "role": "Northern football correspondent" },
+    "Mike McGrath": { "tier": 2, "role": "Senior football correspondent" },
+    "Sam Lee": { "tier": 2, "role": "Manchester City correspondent" },
+    "Laurie Whitwell": { "tier": 2, "role": "Senior football writer" },
+    "Ben Jacobs": { "tier": 2, "role": "Football reporter" }
+  }
+}
