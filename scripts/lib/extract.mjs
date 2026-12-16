@@ -158,7 +158,9 @@ export function extract(title, summary, players) {
   if (stage === "I" && /\b(sign|signs for|signed|land|lands|landed|snap(s|ped)? up)\b/i.test(text) &&
       !/\b(to|want|wants|eye|eyes|could|plot|plots|keen|hope|hopes|try|plan|plans|consider|race|bid|chase|look|looking|ready|set|move|bid)\s+(\w+\s+)?(sign|land|snap)/i.test(text)) stage = "D";
   // "expected to sign for", "set to join": not done yet.
-  if (stage === "D" && !/here we go/i.test(text) && /\b(expected|set|poised|close|closing in|could|would|wants?|keen|hopes?|plans?|ready|likely|nearing|edges? closer|bid|race|looking|eager|desperate|tipped|urged|told|backed|advised)\s+(\w+\s+)?to\b/i.test(text)) stage = "A";
+  if (stage === "D" && !/here we go/i.test(text) && /\b(expected|set|poised|close|closing in|could|would|wants?|keen|hopes?|plans?|ready|likely|nearing|edges? closer|bid|race|looking|eager|desperate)\s+(\w+\s+)?to\b/i.test(text)) stage = "A";
+  // Pundit advice ("told to sign", "urged to join") is opinion, not reporting.
+  if (/\b(tipped|urged|told|backed|advised|should|must)\s+(\w+\s+)?to\b|\bshould (sign|join|move)\b/i.test(text)) stage = stage === "N" ? "N" : "I";
   // "rejected bid" is still talks, not a dead deal.
   if (stage === "N" && /\b(reject(s|ed)? (a |an |their |opening )?(£|€|\$)?[\w-]*\s*(bid|offer))\b/i.test(text)) stage = "T";
 
