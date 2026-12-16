@@ -80,7 +80,11 @@ function renderFeed() {
   $("m-t").setAttribute("aria-pressed", st.trusted); $("m-a").setAttribute("aria-pressed", !st.trusted);
   $("hint").innerHTML = st.trusted ? (hidden ? `${hidden} lower-confidence ${hidden > 1 ? "stories" : "story"} hidden. <button id="showall">Show all rumours</button>` : "Showing stories at Possible or above, from sources scoring 50+.") : "Showing every rumour. Faded cards are unlikely or come only from low-rated sources.";
   $("showall")?.addEventListener("click", () => { st.trusted = false; renderFeed(); });
-  $("list").innerHTML = shown.length ? shown.map(card).join("") : `<div class="empty"><strong>No stories match.</strong><br>${ST.length ? "Try another club, clear the search or switch to All rumours." : "No Premier League transfer stories in the last 30 days yet. Check back soon."}</div>`;
+  const latest = st.trusted && !shown.length && base.length ? [...base].sort((a, b) => a.upd - b.upd).slice(0, 6) : [];
+  $("list").innerHTML = shown.length ? shown.map(card).join("") : latest.length
+    ? `<div class="empty" style="margin-bottom:14px"><strong>Nothing from trusted sources is at Possible or above yet.</strong><br>That's normal before the window opens. Here are the latest rumours, faded because they're less certain.</div>` + latest.map(card).join("") + `<p class="hint"><button id="showall2">See all ${base.length} rumours</button></p>`
+    : `<div class="empty"><strong>No stories match.</strong><br>${ST.length ? "Try another club, clear the search or switch to All rumours." : "No Premier League transfer stories in the last 30 days yet. Check back soon."}</div>`;
+  $("showall2")?.addEventListener("click", () => { st.trusted = false; renderFeed(); });
   document.querySelectorAll("#clubs .cb").forEach((b) => b.setAttribute("aria-pressed", b.dataset.c === "ALL" ? !st.clubs.length : st.clubs.includes(b.dataset.c)));
   document.querySelectorAll("#lvls .lp").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.l || "") === st.lvl));
 }
