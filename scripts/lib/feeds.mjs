@@ -58,3 +58,34 @@ export async function fetchText(url, timeoutMs = 20000) {
     clearTimeout(t);
   }
 }
+
+// Journalists' own Bluesky posts, via the free public API. Only accounts with a valid Bluesky verification are read.
+const BSKY = "https://public.api.bsky.app/xrpc/";
+export async function fetchBluesky(accounts) {
+  const items = [], status = [];
+  const getJson = async (u) => JSON.parse(await fetchText(u, 15000));
+  const verified = new Map();
+  for (let i = 0; i < accounts.length; i += 25) {
+    const q = accounts.slice(i, i + 25).map((a) => "actors=" + encodeURIComponent(a.handle)).join("&");
+    const r = await getJson(BSKY + "app.bsky.actor.getProfiles?" + q);
+    for (const p of r.profiles || []) verified.set(p.handle, p.verification?.verifiedStatus === "valid");
+  }
+  await Promise.all(accounts.map(async (a) => {
+    const st = { id: "bsky-" + a.handle.split(".")[0], outlet: a.name + " (Bluesky)", ok: false, items: 0 };
+    status.push(st);
+    if (!verified.get(a.handle)) { st.error = "account not verified, skipped"; return; }
+    try {
+      const r = await getJson(BSKY + "app.bsky.feed.getAuthorFeed?filter=posts_no_replies&limit=30&actor=" + encodeURIComponent(a.handle));
+      for (const f of r.feed || []) {
+        if (f.reason) continue; // reposts of someone else
+        const p = f.post, text = (p.record?.text || "").trim();
+        if (!text) continue;
+        const rkey = p.uri.split("/").pop();
+        items.push({ account: a, text, link: `https://bsky.app/profile/${a.handle}/post/${rkey}`, date: p.record.createdAt || p.indexedAt });
+        st.items++;
+      }
+      st.ok = true;
+    } catch (e) { st.error = String(e.message || e).slice(0, 120); }
+  }));
+  return { items, status };
+}

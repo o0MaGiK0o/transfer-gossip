@@ -32,12 +32,14 @@ export function buildSources(claims, cfg) {
         tier, prior: tier ? prior[tier] : prior.unrated, plat: new Set(), outlets: new Set(), aggregator: feed.kind === "Aggregator",
       };
     }
-    src[id].plat.add(feed.platform || "Article");
-    src[id].outlets.add(feed.outlet);
+    src[id].plat.add(c.platform || feed.platform || "Article");
+    src[id].outlets.add(c.outlet || feed.outlet);
+    if (c.official) Object.assign(src[id], { name: feed.outlet, kind: "Official", role: "Official club channel", official: true, outlet: "" });
   }
   // Every outlet we read and every named journalist we track is listed, even before their first claim.
   for (const feed of cfg.feeds) {
-    const id = feed.author ? sourceId(feed, feed.author) : sourceId(feed, "");
+    const id = feed.club ? "club-" + feed.club.toLowerCase() : feed.author ? sourceId(feed, feed.author) : sourceId(feed, "");
+    if (feed.club && !src[id]) { src[id] = { id, name: feed.outlet, outlet: "", role: "Official club channel", kind: "Official", official: true, tier: null, prior: 100, plat: new Set([feed.platform]), outlets: new Set([feed.outlet]), aggregator: false }; continue; }
     if (src[id]) continue;
     src[id] = { id, name: feed.author || feed.outlet, outlet: "", role: feed.author ? cfg.journalists[feed.author]?.role || "Journalist" : feed.kind === "Aggregator" ? "Rumour round-up" : "News desk",
       kind: feed.kind === "Aggregator" ? "Aggregator" : feed.author ? "Journalist" : "Media outlet", tier: feed.tier, prior: prior[feed.tier] ?? prior.unrated,
@@ -56,7 +58,7 @@ export function findConfirmations(claims, cfg) {
   const out = [];
   for (const c of claims) {
     if (!confirming.has(c.feed) || c.stage !== "D" || !c.to) continue;
-    if (!CONFIRM_RE.test(c.title) || HEDGE_RE.test(c.title)) continue;
+    if (!c.official && (!CONFIRM_RE.test(c.title) || HEDGE_RE.test(c.title))) continue;
     out.push({ playerKey: c.playerKey, to: c.to, date: c.date, claimId: c.id, by: c.outlet });
   }
   // Earliest confirmation per player+club.
@@ -75,7 +77,7 @@ export function scoreSources(claims, sources, confirmations, now = Date.now()) {
 
   for (const c of sorted) {
     c.outcome = "pending";
-    if (confirmIds.has(c.id)) { c.outcome = "official"; continue; }
+    if (confirmIds.has(c.id) || c.official) { c.outcome = "official"; continue; }
     const t = Date.parse(c.date);
     const conf = (byPlayer[c.playerKey] || []).filter((x) => Date.parse(x.date) >= t - DAY && Date.parse(x.date) - t < SETTLE_WITHIN_DAYS * DAY);
     const same = conf.find((x) => x.to === c.to);
@@ -103,6 +105,7 @@ export function scoreSources(claims, sources, confirmations, now = Date.now()) {
     if (s.rates[c.stage]) { s.rates[c.stage][1]++; if (c.outcome === "hit") s.rates[c.stage][0]++; }
   }
   for (const s of Object.values(sources)) {
+    if (s.official) { s.score = 100; s.settled = 0; s.provisional = false; continue; }
     s.score = Math.round((K * s.prior + 100 * s.hitW) / (K + s.w));
     s.settled = Math.round(s.w * 10) / 10;
     s.provisional = s.w < PROVISIONAL_UNDER;
@@ -114,7 +117,7 @@ const fee = (t) => { const m = t.match(FEE_RE); return m ? `${m[1]}${m[2]}${/^b/
 
 export function buildStories(claims, sources, confirmations, now = Date.now(), days = 30) {
   const recent = claims.filter((c) => now - Date.parse(c.date) < days * DAY);
-  const trusted = (s) => s && s.score >= 50 && !s.aggregator;
+  const trusted = (s) => s && (s.official || (s.score >= 50 && !s.aggregator));
   const groups = {};
   for (const c of recent) (groups[c.playerKey] ||= []).push(c);
   const stories = [];
@@ -160,7 +163,7 @@ export function buildStories(claims, sources, confirmations, now = Date.now(), d
 export function publicSources(sources) {
   return Object.values(sources).map((s) => ({
     id: s.id, name: s.name, role: s.role, outlet: s.outlet, kind: s.kind, plat: [...s.plat].join(", "), outlets: [...s.outlets],
-    score: s.score, prior: s.prior, tier: s.tier, settled: s.settled, provisional: s.provisional, aggregator: s.aggregator, claims: s.claims,
+    score: s.score, prior: s.prior, tier: s.tier, settled: s.settled, provisional: s.provisional, aggregator: s.aggregator, official: !!s.official, claims: s.claims,
     rates: Object.fromEntries(Object.entries(s.rates).map(([k, [h, n]]) => [k, n >= 3 ? Math.round((100 * h) / n) : null])),
   }));
 }

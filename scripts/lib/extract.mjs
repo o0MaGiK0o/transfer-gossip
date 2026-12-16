@@ -163,3 +163,30 @@ export function extract(title, summary, players) {
   const player = known && best.n === 1 ? (known.name.split(" ").length === 2 ? known.name : known.web) : best.name;
   return { player, playerKey: known ? "fpl" + known.id : normName(best.name), pos: known?.pos || "", from, to, stage };
 }
+
+// Official club channel titles: "WELCOME TO ARSENAL, KAI HAVERTZ", "Kai Havertz signs for Arsenal", "Introducing ...".
+const ANNOUNCE_RE = /\b(welcome|welcomes|signs|signed|signing|joins|joined|completes?|completed|introducing|first interview|first look|he'?s here|is here|unveil(ed|s)?|new signing|arrives|arrival)\b/i;
+const NOT_ANNOUNCE_RE = /\b(new contract|extension|extends|thank you|farewell|goodbye|leaves|departs|loan (return|ends)|highlights|training|behind the scenes|reaction|press conference|preview|academy|u21|u18|women|matchday|unboxing|kit|vlog|best of|goals|skills|reacts|interview with|q&a|shorts)\b/i;
+export function extractAnnouncement(title, club, players) {
+  const t = fixCaps((title || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F#]/gu, "").replace(/\s+/g, " ").trim());
+  if (!ANNOUNCE_RE.test(t) || NOT_ANNOUNCE_RE.test(t)) return null;
+  const clubs = findClubs(t);
+  const runs = capRuns(t, clubs).filter((r) => !NOT_PLAYERS.has(normName(r.name)) && !/^(Welcome|Introducing|First|Interview|Signs|Joins|Official|New|Signing|Here)$/i.test(r.name));
+  let best = null;
+  for (const r of runs) {
+    const key = normName(r.name);
+    const known = players?.byName.get(key) || (r.n === 1 ? players?.bySurname.get(key) : null) || null;
+    const after = t.slice(r.end, r.end + 15);
+    const score = (known ? 3 : 0) + (r.n >= 2 && r.n <= 4 ? 2 : 0) + (/^\s+(signs|joins|completes|is here|arrives)\b/i.test(after) ? 2 : 0);
+    if (score > 0 && (!best || score > best.score)) best = { ...r, known, score };
+  }
+  if (!best) return null;
+  const known = best.known;
+  // A known player who already belongs to this club is a contract or loan-return story.
+  if (known && known.team === club) return null;
+  const from = clubs.find((c) => c.code !== club)?.code || known?.team || null;
+  const player = known && best.n === 1 ? (known.name.split(" ").length === 2 ? known.name : known.web) : best.name;
+  // "Welcome to Anfield, <guest>" could be a visitor: such titles only count when the press already linked the player.
+  const weak = !/\b(signs|signed|signing|joins|joined|completes?|completed|new signing|unveil(ed|s)?)\b/i.test(t);
+  return { player, playerKey: known ? "fpl" + known.id : normName(best.name), pos: known?.pos || "", from, to: club, stage: "D", weak };
+}

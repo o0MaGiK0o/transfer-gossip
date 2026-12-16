@@ -149,6 +149,146 @@
       "kind": "Aggregator",
       "platform": "Article",
       "url": "https://www.caughtoffside.com/tags/transfer-news-rumours/feed/"
+    },
+    {
+      "id": "club-ars",
+      "outlet": "Arsenal (official)",
+      "club": "ARS",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCpryVRk_VDudG8SHXgWcG0w"
+    },
+    {
+      "id": "club-avl",
+      "outlet": "Aston Villa (official)",
+      "club": "AVL",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCICNP0mvtr0prFwGUQIABfQ"
+    },
+    {
+      "id": "club-bou",
+      "outlet": "Bournemouth (official)",
+      "club": "BOU",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCeOCuVSSweaEj6oVtJZEKQw"
+    },
+    {
+      "id": "club-bre",
+      "outlet": "Brentford (official)",
+      "club": "BRE",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAalMUm3LIf504ItA3rqfug"
+    },
+    {
+      "id": "club-bha",
+      "outlet": "Brighton (official)",
+      "club": "BHA",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCf-cpC9WAdOsas19JHipukA"
+    },
+    {
+      "id": "club-che",
+      "outlet": "Chelsea (official)",
+      "club": "CHE",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCU2PacFf99vhb3hNiYDmxww"
+    },
+    {
+      "id": "club-eve",
+      "outlet": "Everton (official)",
+      "club": "EVE",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCtK4QAczAN2mt2ow_jlGinQ"
+    },
+    {
+      "id": "club-ful",
+      "outlet": "Fulham (official)",
+      "club": "FUL",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC2VLfz92cTT8jHIFOecC-LA"
+    },
+    {
+      "id": "club-liv",
+      "outlet": "Liverpool (official)",
+      "club": "LIV",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC9LQwHZoucFT94I2h6JOcjw"
+    },
+    {
+      "id": "club-mci",
+      "outlet": "Man City (official)",
+      "club": "MCI",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCkzCjdRMrW2vXLx8mvPVLdQ"
+    },
+    {
+      "id": "club-mun",
+      "outlet": "Man Utd (official)",
+      "club": "MUN",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6yW44UGJJBvYTlfC7CRg2Q"
+    },
+    {
+      "id": "club-new",
+      "outlet": "Newcastle (official)",
+      "club": "NEW",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCywGl_BPp9QhD0uAcP2HsJw"
+    },
+    {
+      "id": "club-sun",
+      "outlet": "Sunderland (official)",
+      "club": "SUN",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCrw-7k6yJc0EMJdf-0BAkoQ"
+    },
+    {
+      "id": "club-tot",
+      "outlet": "Tottenham (official)",
+      "club": "TOT",
+      "tier": null,
+      "kind": "Official",
+      "confirms": true,
+      "platform": "Club YouTube",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCEg25rdRZXg32iwai6N6l0w"
     }
   ],
   "journalists": {
@@ -211,6 +351,319 @@
       "tier": 2,
       "role": "Football reporter",
       "outlet": "talkSPORT"
+    },
+    "James Pearce": {
+      "tier": 2,
+      "role": "Liverpool correspondent",
+      "outlet": "The Athletic"
+    },
+    "Dominic Fifield": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Adam Crafton": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Liam Twomey": {
+      "tier": 2,
+      "role": "Chelsea correspondent",
+      "outlet": "The Athletic"
+    },
+    "Simon Hughes": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Patrick Boyland": {
+      "tier": 2,
+      "role": "Everton correspondent",
+      "outlet": "The Athletic"
+    },
+    "Jay Harris": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Andy Naylor": {
+      "tier": 2,
+      "role": "Brighton correspondent",
+      "outlet": "The Athletic"
+    },
+    "Greg O'Keeffe": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Gregg Evans": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Charlie Eccleshare": {
+      "tier": 2,
+      "role": "Tottenham correspondent",
+      "outlet": "The Athletic"
+    },
+    "Jack Pitt-Brooke": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Phil Hay": {
+      "tier": 2,
+      "role": "Leeds correspondent",
+      "outlet": "The Athletic"
+    },
+    "George Caulkin": {
+      "tier": 2,
+      "role": "Newcastle writer",
+      "outlet": "The Athletic"
+    },
+    "Chris Waugh": {
+      "tier": 2,
+      "role": "Newcastle correspondent",
+      "outlet": "The Athletic"
+    },
+    "Andy Mitten": {
+      "tier": 2,
+      "role": "Man Utd writer",
+      "outlet": "The Athletic"
+    },
+    "Mark Critchley": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Paul Taylor": {
+      "tier": 2,
+      "role": "Nottingham Forest correspondent",
+      "outlet": "The Athletic"
+    },
+    "Richard Sutcliffe": {
+      "tier": 2,
+      "role": "Football writer",
+      "outlet": "The Athletic"
+    },
+    "Matt Slater": {
+      "tier": 2,
+      "role": "Football business writer",
+      "outlet": "The Athletic"
+    },
+    "James Horncastle": {
+      "tier": 2,
+      "role": "Italian football writer",
+      "outlet": "The Athletic"
+    },
+    "Pol Ballús": {
+      "tier": 2,
+      "role": "Barcelona correspondent",
+      "outlet": "The Athletic"
+    },
+    "Dermot Corrigan": {
+      "tier": 2,
+      "role": "Spanish football writer",
+      "outlet": "The Athletic"
+    },
+    "Miguel Delaney": {
+      "tier": 2,
+      "role": "Chief football writer",
+      "outlet": "The Independent"
     }
-  }
+  },
+  "_note_clubs": "Official club YouTube channels. Only channel ids confirmed as the club's own are listed; Palace, Forest, Leeds, Ipswich, Hull and Coventry still need confirmed ids.",
+  "_note_bluesky": "Journalists' Bluesky accounts. Each run checks the account still carries a valid Bluesky verification; unverified accounts are skipped.",
+  "bluesky": [
+    {
+      "handle": "david-ornstein.bsky.social",
+      "name": "David Ornstein",
+      "outlet": "The Athletic",
+      "tier": 1,
+      "role": "Football news correspondent"
+    },
+    {
+      "handle": "lauriewhitwell.bsky.social",
+      "name": "Laurie Whitwell",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Man Utd correspondent"
+    },
+    {
+      "handle": "jamespearcelfc.bsky.social",
+      "name": "James Pearce",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Liverpool correspondent"
+    },
+    {
+      "handle": "samdlee.bsky.social",
+      "name": "Sam Lee",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Man City correspondent"
+    },
+    {
+      "handle": "domfifield.bsky.social",
+      "name": "Dominic Fifield",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "adamcrafton.bsky.social",
+      "name": "Adam Crafton",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "liamtwomey.bsky.social",
+      "name": "Liam Twomey",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Chelsea correspondent"
+    },
+    {
+      "handle": "simonhughes1983.bsky.social",
+      "name": "Simon Hughes",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "paddyboyland.bsky.social",
+      "name": "Patrick Boyland",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Everton correspondent"
+    },
+    {
+      "handle": "jaydmharris.bsky.social",
+      "name": "Jay Harris",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "andynaylorbrighton.bsky.social",
+      "name": "Andy Naylor",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Brighton correspondent"
+    },
+    {
+      "handle": "gregok.bsky.social",
+      "name": "Greg O'Keeffe",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "greggevans40.bsky.social",
+      "name": "Gregg Evans",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "cdeccleshare.bsky.social",
+      "name": "Charlie Eccleshare",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Tottenham correspondent"
+    },
+    {
+      "handle": "jackpittbrooke.bsky.social",
+      "name": "Jack Pitt-Brooke",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "philhay.bsky.social",
+      "name": "Phil Hay",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Leeds correspondent"
+    },
+    {
+      "handle": "georgecaulkin.bsky.social",
+      "name": "George Caulkin",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Newcastle writer"
+    },
+    {
+      "handle": "chrisdhwaugh.bsky.social",
+      "name": "Chris Waugh",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Newcastle correspondent"
+    },
+    {
+      "handle": "andymitten.bsky.social",
+      "name": "Andy Mitten",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Man Utd writer"
+    },
+    {
+      "handle": "mjcritchley.bsky.social",
+      "name": "Mark Critchley",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "nottmtails.bsky.social",
+      "name": "Paul Taylor",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Nottingham Forest correspondent"
+    },
+    {
+      "handle": "rsooty73.bsky.social",
+      "name": "Richard Sutcliffe",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football writer"
+    },
+    {
+      "handle": "mjslater.bsky.social",
+      "name": "Matt Slater",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Football business writer"
+    },
+    {
+      "handle": "jameshorncastle.bsky.social",
+      "name": "James Horncastle",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Italian football writer"
+    },
+    {
+      "handle": "polballus.bsky.social",
+      "name": "Pol Ballús",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Barcelona correspondent"
+    },
+    {
+      "handle": "dermotmcorrigan.bsky.social",
+      "name": "Dermot Corrigan",
+      "outlet": "The Athletic",
+      "tier": 2,
+      "role": "Spanish football writer"
+    },
+    {
+      "handle": "migueldelaney.bsky.social",
+      "name": "Miguel Delaney",
+      "outlet": "The Independent",
+      "tier": 2,
+      "role": "Chief football writer"
+    }
+  ]
 }

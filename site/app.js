@@ -30,12 +30,13 @@ let store = {}; try { store = JSON.parse(localStorage.getItem("tg") || "{}"); } 
 const save = () => { try { localStorage.setItem("tg", JSON.stringify(store)); } catch (e) {} };
 store.r = store.r || {}; store.pred = store.pred || {}; store.flag = store.flag || {};
 const shield = (s, cls = "", lbl = true) => {
+  if (s.official) return `<span class="sh off ${cls}" style="--sc:var(--c-off)" title="Official club source"><b>✓</b>${lbl ? "<span>Official</span>" : ""}</span>`;
   const sc = s.score, [l, c] = band(sc);
   return s.provisional
     ? `<span class="sh prov ${cls}" title="Starting estimate: not enough settled claims yet"><b>${sc}</b>${lbl ? "<span>New source</span>" : ""}</span>`
     : `<span class="sh ${cls}" style="--sc:var(${c})" title="${l}"><b>${sc}</b>${lbl ? `<span>${l}</span>` : ""}</span>`;
 };
-const trusted = (s) => !s.aggregator && s.score >= 50;
+const trusted = (s) => s.official || (!s.aggregator && s.score >= 50);
 const ago = (m) => m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago";
 const LC = { Official: "--c-off", "Very likely": "--c-vl", Likely: "--c-l", Possible: "--c-p", Speculative: "--c-s", Disputed: "--c-d" };
 const lc = (l) => `var(${LC[l]})`;
@@ -92,7 +93,7 @@ function renderStatic() {
   const pl = Object.keys(CLUBS).filter((c) => CLUBS[c][2]).sort((a, b) => CLUBS[a][0].localeCompare(CLUBS[b][0]));
   $("clubs").innerHTML = `<button class="cb" data-c="ALL"><span class="crest all">ALL</span>All</button>` + pl.map((c) => `<button class="cb" data-c="${c}">${crest(c)}${esc(CLUBS[c][0])}</button>`).join("");
   $("lvls").innerHTML = `<button class="lp" data-l="">Any</button>` + LV.map((l) => `<button class="lp" data-l="${l}" style="color:${lc(l)}"><i style="background:${lc(l)}"></i><span style="color:var(--ink)">${l}</span></button>`).join("");
-  const LD = { Official: "Reported as completed by BBC Sport or Sky Sports", "Very likely": "80% or more", Likely: "60 to 79%", Possible: "35 to 59%", Speculative: "Under 35%", Disputed: "Trusted sources disagree" };
+  const LD = { Official: "Announced by the club, or reported as completed by BBC Sport or Sky Sports", "Very likely": "80% or more", Likely: "60 to 79%", Possible: "35 to 59%", Speculative: "Under 35%", Disputed: "Trusted sources disagree" };
   const lg = LV.map((l) => `<div><i style="background:${lc(l)}"></i><strong>${l}</strong><span class="fine">${LD[l]}</span></div>`).join(""); $("legend").innerHTML = lg; $("legend2").innerHTML = lg;
   $("bands").innerHTML = [[92, "85+"], [77, "70 to 84"], [60, "50 to 69"], [40, "30 to 49"], [18, "Under 30"]].map(([v, r]) => `<div>${shield({ score: v })}<span>${r}</span></div>`).join("") + `<div>${shield({ score: 58, provisional: true })}<span>New: starting estimate</span></div>`;
   const hot = ST.filter((s) => s.lv === "Official" || s.lv === "Very likely").sort((a, b) => b.pct - a.pct || a.upd - b.upd).slice(0, 12);
@@ -110,10 +111,10 @@ function renderStatic() {
 const myStars = (s) => store.r[s.id] || 0;
 function renderSide() {
   const row = (s) => { const r = myStars(s); return `<button class="srow" data-src="${s.id}">${shield(s)}<span class="nm"><strong>${esc(s.name)}</strong><span>${esc(s.kind)}${s.outlet ? " · " + esc(s.outlet) : ""} · ${s.claims ? s.claims + " claim" + (s.claims > 1 ? "s" : "") : "no claims yet"}</span></span><span class="rd"><b>${r ? r + "★" : "–"}</b>${r ? "you" : "rate"}</span></button>`; };
-  $("topsrc").innerHTML = [...S].filter((s) => !s.aggregator).sort((a, b) => b.score - a.score || b.claims - a.claims).slice(0, 5).map(row).join("") + `<p class="fine" style="margin:10px 0 0">Striped shields are starting estimates. They become earned scores once enough of a source's claims are settled.</p>`;
+  $("topsrc").innerHTML = [...S].filter((s) => !s.aggregator && !s.official).sort((a, b) => b.score - a.score || b.claims - a.claims).slice(0, 5).map(row).join("") + `<p class="fine" style="margin:10px 0 0">Striped shields are starting estimates. They become earned scores once enough of a source's claims are settled.</p>`;
   const kinds = ["", ...new Set(S.map((s) => s.kind))];
   $("stype").innerHTML = kinds.map((k) => `<button class="lp" data-k="${k}" aria-pressed="${k === st.stype}">${k || "All"}</button>`).join("");
-  $("slist").innerHTML = S.filter((s) => !st.stype || s.kind === st.stype).sort((a, b) => b.score - a.score || b.claims - a.claims).map(row).join("") || `<p class="fine">No sources yet.</p>`;
+  $("slist").innerHTML = S.filter((s) => !st.stype || s.kind === st.stype).sort((a, b) => (a.official - b.official) || b.score - a.score || b.claims - a.claims).map(row).join("") || `<p class="fine">No sources yet.</p>`;
 }
 
 // sheet
@@ -127,6 +128,7 @@ const OUT = { hit: ["Came true", "hit"], miss: ["Wrong", "miss"], official: ["Of
 
 function openSource(id) {
   const s = src(id), [l, bc] = band(s.score), mine = myStars(s);
+  if (s.official) { open(head("var(--pitch2)", esc(s.name), `<div style="opacity:.85;margin-top:4px">${esc(s.role)}</div>`) + `<div class="sbd" style="text-align:center">${shield(s, "lg")}<p>Official club channels aren't scored. Their signing announcements are what settle everyone else's claims.</p><p class="fine">We read: ${esc(s.plat)}</p></div>`); return; }
   const cl = ST.flatMap((t) => t.c.filter((c) => c.src === s.id).map((c) => ({ t, c })));
   const rates = { I: "Interest", T: "Talks or bid", A: "Agreement", D: "Done deal" };
   open(head(`var(${s.provisional ? "--t-gry" : bc})`, esc(s.name), `<div style="opacity:.9;margin-top:4px">${esc(s.role || s.kind)}${s.outlet ? ", " + esc(s.outlet) : ""}</div>`) + `<div class="sbd">
@@ -146,7 +148,7 @@ function openSource(id) {
 function openStory(id) {
   const s = ST.find((x) => x.id === id); if (!s) return; const cl = [...s.c].sort((a, b) => a.m - b.m); const p = store.pred[s.id];
   const n = new Set(s.c.map((c) => c.src)).size;
-  const why = s.lv === "Official" ? `Reported as completed by ${esc(s.conf?.by || "a trusted outlet")}. Every claim below is now scored.` : s.lv === "Disputed" ? "Trusted sources disagree, so it stays Disputed until one is proved right." : `Based on the strongest trusted report, with ${n} source${n === 1 ? "" : "s"} in total.`;
+  const why = s.lv === "Official" ? `${/\(official\)/.test(s.conf?.by || "") ? "Announced by " + esc(s.conf.by.replace(" (official)", "")) : "Reported as completed by " + esc(s.conf?.by || "a trusted outlet")}. Every claim below is now scored.` : s.lv === "Disputed" ? "Trusted sources disagree, so it stays Disputed until one is proved right." : `Based on the strongest trusted report, with ${n} source${n === 1 ? "" : "s"} in total.`;
   open(head(`linear-gradient(135deg,${clubCol(s.to)},${clubCol(s.to)}bb 60%,#000a)`, esc(s.p), `<div class="mv">${s.from ? `${crest(s.from, 30)}${esc(clubName(s.from))} ${arrow} ` : ""}${crest(s.to, 30)}${esc(clubName(s.to))}${s.fee ? ` · ${esc(s.fee)}` : ""}</div>`) + `<div class="sbd">
    <div style="display:flex;gap:14px;align-items:center">${ring(s, 92)}<div><div class="lvtag" style="--lc:${lc(s.lv)};font-size:24px"><i></i>${s.lv}</div><div class="fine" style="font-size:14px">${why}</div></div></div>
    <h3>Who said what</h3>
