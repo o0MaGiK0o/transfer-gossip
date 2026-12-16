@@ -1,0 +1,64 @@
+name: Update transfer news
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-news
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      - name: Restore saved claims from the data branch
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 origin data; then
+            for f in claims.json players.json; do git show "origin/data:$f" > "data/$f" 2>/dev/null || rm -f "data/$f"; done
+          else
+            echo "No data branch yet, starting fresh"
+          fi
+
+      - name: Fetch feeds and score sources
+        run: node scripts/update.mjs
+
+      - name: Save claims to the data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          tmp=$(mktemp -d)
+          cp data/*.json "$tmp"/
+          cd "$tmp"
+          git init -q -b data
+          git add .
+          git -c user.name="transfer-gossip-bot" -c user.email="actions@users.noreply.github.com" commit -qm "Update data"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" data
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

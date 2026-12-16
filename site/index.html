@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Transfer Gossip: Premier League transfer news you can trust</title>
+<meta name="description" content="Live Premier League transfer news from BBC Sport, Sky Sports, The Athletic, Fabrizio Romano and more, with a trust score for every source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2ef,#0b100d);--card:light-dark(#fff,#151c18);--ink:light-dark(#0f1512,#ecf2ee);--mut:light-dark(#5d6962,#9aa8a0);--line:light-dark(#e2e8e3,#253029);--soft:light-dark(#f4f7f5,#1b241f);
+--pitch:#08402a;--pitch2:#0b5a37;--lime:#c6f432;--acc:#e4002b;
+--c-off:#0fa958;--c-vl:#18b85c;--c-l:#7cc23a;--c-p:#f0a800;--c-s:#97a19c;--c-d:#f2602b;
+--t-gold:#d9a11a;--t-grn:#17994a;--t-amb:#e39400;--t-org:#e2581f;--t-red:#d42f2f;--t-gry:#8a948f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body{padding-bottom:0}}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-appearance:none}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+/* header */
+.top{background:var(--pitch);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:12px;height:58px}
+.brand{display:flex;align-items:center;gap:9px;font:800 25px/1 "Barlow Condensed";color:#fff;text-decoration:none}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--lime);display:grid;place-items:center;color:var(--pitch);font:800 17px/1 "Barlow Condensed";font-style:normal}
+.dnav{display:none;gap:4px;margin-left:auto}
+.dnav a{color:#fff;text-decoration:none;padding:0 14px;height:44px;border-radius:10px;font-weight:600;display:flex;align-items:center;opacity:.8}
+.dnav a[aria-current]{background:#ffffff1f;opacity:1}
+@media(min-width:900px){.dnav{display:flex}}
+.pl{margin-left:auto;font-size:13px;font-weight:700;background:#ffffff1f;padding:6px 10px;border-radius:99px}
+@media(min-width:900px){.pl{margin-left:0}}
+/* bottom nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;text-decoration:none;color:var(--mut);font-size:12px;font-weight:700}
+.bnav a svg{width:24px;height:24px}
+.bnav a[aria-current]{color:var(--pitch2)}
+:root{--navon:light-dark(#0b5a37,#7ee2a4)}.bnav a[aria-current]{color:var(--navon)}
+@media(min-width:900px){.bnav{display:none}}
+/* hero */
+.hero{background:var(--pitch);color:#fff;padding:6px 0 18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0,#16804d 0,transparent 55%),repeating-linear-gradient(90deg,#ffffff06 0 48px,transparent 48px 96px)}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(30px,6vw,46px);font-weight:800;max-width:18ch}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.cnt{display:inline-flex;align-items:center;gap:8px;background:#ffffff18;border-radius:99px;padding:6px 12px 6px 6px;font-weight:700;font-size:14px;margin:12px 0 0}
+.cnt b{background:var(--lime);color:var(--pitch);border-radius:99px;padding:2px 9px;font:800 16px/1.2 "Barlow Condensed"}
+/* hot carousel */
+.hot{margin-top:16px}
+.hothd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.hothd h2{font-size:21px;font-weight:700}
+.arrows{display:flex;gap:6px}
+.arrows button{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:18px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;margin:0 -16px;padding-inline:16px;scroll-padding-inline:16px}
+.rail::-webkit-scrollbar{display:none}
+.hc{flex:0 0 min(78%,300px);scroll-snap-align:start;border:0;border-radius:18px;padding:14px;color:#fff;text-align:left;position:relative;overflow:hidden;min-height:168px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 20px #0004}
+.hc .lv{align-self:flex-start;font:800 14px/1 "Barlow Condensed";letter-spacing:.02em;background:#fff;color:#0b1a12;border-radius:99px;padding:5px 10px}
+.hc h3{font-size:27px;font-weight:800;margin-top:10px;text-shadow:0 1px 6px #0005}
+.hc .mv{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;font-size:14px}
+.hc .fee{position:absolute;right:14px;top:12px;font:800 22px/1 "Barlow Condensed"}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-top:16px;padding-bottom:32px}
+@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 320px}}
+/* tip */
+.tip{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;position:relative}
+.tip h2{font-size:20px;margin-bottom:10px;padding-right:40px}
+.tipg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tipg div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:13px;color:var(--mut);line-height:1.3}
+.tipg strong{color:var(--ink);font-size:14px}
+.tip .xx{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:var(--soft);border-radius:50%;font-size:20px;color:var(--mut)}
+/* clubs rail */
+.clubs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;margin-bottom:6px}
+.clubs::-webkit-scrollbar{display:none}
+.cb{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;border:0;background:none;padding:0;font-size:12px;font-weight:700;color:var(--mut)}
+.cb .crest{width:52px;height:52px;font-size:13px;box-shadow:0 0 0 3px var(--bg),0 0 0 3px transparent;transition:box-shadow .15s}
+.cb[aria-pressed=true]{color:var(--ink)}
+.cb[aria-pressed=true] .crest{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--c-vl)}
+.cb .all{background:var(--ink);color:var(--bg)}
+.crest{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font:800 11px/1 Barlow;color:#fff;flex:none;border:2px solid #ffffff66;letter-spacing:.02em}
+/* controls */
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;flex:1 1 280px}
+.seg button{border:0;background:none;border-radius:10px;height:44px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--pitch2);color:#fff}
+.seg button span{font-size:12px;background:#0000001a;border-radius:99px;padding:1px 7px}
+.seg button[aria-pressed=true] span{background:#ffffff2e}
+.srch{flex:1 1 200px;position:relative}
+.srch input{width:100%;height:54px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px 0 42px;font-size:16px}
+.srch svg{position:absolute;left:14px;top:18px;opacity:.55}
+.lvls{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.lvls::-webkit-scrollbar{display:none}
+.lp{flex:none;height:38px;padding:0 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}
+.lp i{width:10px;height:10px;border-radius:50%}
+.lp[aria-pressed=true]{border-color:currentColor;background:var(--soft)}
+.hint{font-size:14px;color:var(--mut);margin:0 2px 12px}
+.hint button{border:0;background:none;padding:0;color:var(--navon);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* story card */
+.sc{background:var(--card);border-radius:20px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 2px #0000000d,0 4px 14px #00000010;border:1px solid var(--line);position:relative}
+.sc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lc)}
+.sc.dim{opacity:.6;filter:saturate(.5)}
+.sc>button:not(.foot){display:block;width:100%;text-align:left;border:0;background:none;padding:14px 14px 12px 18px}
+.scr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.sc h3{font-size:27px;font-weight:800}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.deal{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.deal .cn{font-weight:700;font-size:15px}
+.deal .ar{display:flex;align-items:center;color:var(--mut)}
+.feepill{font:800 15px/1 "Barlow Condensed";background:var(--soft);border-radius:8px;padding:5px 8px}
+.ring{position:relative;width:72px;height:72px;flex:none}
+.ring svg{width:72px;height:72px;transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 21px/1 "Barlow Condensed"}
+.ring .rv small{display:block;font:700 10px/1.1 Barlow;color:var(--mut);margin-top:1px}
+.lvtag{display:inline-flex;align-items:center;gap:5px;font:800 15px/1 "Barlow Condensed";color:var(--lc);margin-bottom:6px;text-transform:none}
+.lvtag i{width:8px;height:8px;border-radius:50%;background:var(--lc)}
+.best{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;border-top:1px solid var(--line);background:var(--soft)}
+.best .bt{flex:1;font-size:14px;line-height:1.3}
+.best .bt strong{font-size:15px}
+.best .bt .q{color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc>.foot,.foot{display:flex;align-items:center;gap:10px;padding:9px 14px 11px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left}
+.stack{display:flex}
+.stack .av{margin-left:-8px;border:2px solid var(--card)}
+.stack .av:first-child{margin-left:0}
+.foot .go{margin-left:auto;font-weight:700;color:var(--navon);white-space:nowrap}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 12px/1 Barlow;flex:none}
+/* shield */
+.sh{--sc:var(--t-gry);display:inline-flex;flex-direction:column;align-items:center;flex:none}
+.sh b{width:38px;height:42px;background:var(--sc);color:#fff;display:grid;place-items:center;font:800 19px/1 "Barlow Condensed";clip-path:polygon(50% 0,100% 14%,100% 58%,50% 100%,0 58%,0 14%);padding-bottom:5px}
+.sh span{font-size:10.5px;font-weight:800;color:var(--sc);margin-top:2px;white-space:nowrap;line-height:1}
+.sh.prov b{background:transparent;color:var(--t-gry);outline:0;box-shadow:none;background:repeating-linear-gradient(45deg,#8a948f33 0 4px,#8a948f1a 4px 8px)}
+.sh.off b{font-size:20px}
+.sh.sm b{width:30px;height:33px;font-size:15px;padding-bottom:4px}
+.sh.lg b{width:84px;height:94px;font-size:44px;padding-bottom:10px}
+.sh.lg span{font-size:15px;margin-top:6px}
+.tags{display:inline-flex;gap:5px;flex-wrap:wrap;vertical-align:middle;margin-left:4px}
+.stg{font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--card);border:1px solid var(--line);white-space:nowrap;color:var(--ink)}
+.first{font-size:11.5px;font-weight:800;color:#fff;background:var(--acc);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.empty{padding:30px 16px;text-align:center;color:var(--mut);background:var(--card);border:2px dashed var(--line);border-radius:18px}
+/* aside */
+aside .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+aside h2{font-size:22px;margin-bottom:12px}
+.lgd{display:grid;gap:10px}
+.lgd div{display:flex;align-items:center;gap:10px;font-size:14px}
+.lgd i{width:12px;height:12px;border-radius:50%;flex:none}
+.lgd strong{min-width:84px}
+.srow{display:flex;align-items:center;gap:12px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left}
+.srow:last-child{border-bottom:0}
+.srow .nm{flex:1}
+.srow .nm strong{display:block;font-size:16px}
+.srow .nm span{font-size:13px;color:var(--mut)}
+.rd{font-size:13px;color:var(--mut);white-space:nowrap;text-align:right}
+.rd b{display:block;color:var(--ink);font-size:15px}
+.fine{font-size:13px;color:var(--mut)}
+/* sources page */
+.slist{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px}
+.chipsel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+/* how page */
+.how{display:grid;gap:14px;padding:18px 0 32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hb h2{font-size:26px;margin-bottom:8px}
+.hb p{margin:0 0 12px;color:var(--mut)}
+.bands{display:flex;gap:8px;flex-wrap:wrap}
+.bands>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut);flex:1 1 60px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:#000a;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;background:var(--card);z-index:41;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.on{transform:none}
+@media(min-width:900px){.sheet{left:auto;top:0;max-height:none;width:520px;border-radius:0;transform:translateX(105%)}.sheet.on{transform:none}}
+.grab{width:44px;height:5px;border-radius:9px;background:#ffffff66;margin:8px auto 0}
+@media(min-width:900px){.grab{display:none}}
+.shd{position:sticky;top:0;z-index:2;color:#fff;padding:4px 16px 18px;background:var(--pitch)}
+.shd .x{position:absolute;right:10px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:#0000003a;color:#fff;font-size:24px}
+.shd h2{font-size:32px;font-weight:800;margin-top:12px;padding-right:48px}
+.shd .mv{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+.sbd{padding:16px}
+.sbd h3{font-size:22px;margin:22px 0 10px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kt{border-radius:16px;padding:14px;background:var(--soft);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.kt .k{font-size:13px;color:var(--mut);font-weight:600}
+.kt .v{font:800 44px/1 "Barlow Condensed"}
+.bigstars{color:#e8a600;font-size:22px;letter-spacing:2px}
+.hr{display:grid;grid-template-columns:96px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.hr .t{height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.hr .t i{display:block;height:100%;border-radius:9px}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:3px;background:var(--line);border-radius:3px}
+.ti{position:relative;padding:0 0 16px}
+.ti::before{content:"";position:absolute;left:-21px;top:12px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--t-gry)}
+.ti.o::before{background:var(--c-off);border-color:var(--c-off)}
+.ti.low{opacity:.55}
+.tic{display:flex;align-items:flex-start;gap:10px;background:var(--soft);border-radius:14px;padding:10px}
+.tic .tx{flex:1}
+.tic .q{margin:4px 0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut);align-items:center}
+.acts button{border:0;background:none;padding:0;color:var(--navon);font-weight:700;min-height:32px}
+.flagm{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.flagm button{min-height:38px;font-size:13px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.pred{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pred button{height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:800 22px/1 "Barlow Condensed"}
+.pred button[aria-pressed=true]{background:var(--pitch2);border-color:var(--pitch2);color:#fff}
+.pbar{display:flex;height:12px;border-radius:9px;overflow:hidden;margin-top:10px}
+.stars{display:flex;gap:4px;justify-content:center}
+.stars button{background:none;border:0;font-size:38px;line-height:1;width:52px;height:52px;color:var(--line);padding:0}
+.stars button.on{color:#e8a600}
+.outc{font-size:12px;font-weight:800;border-radius:99px;padding:4px 9px;white-space:nowrap}
+.o-hit{background:#17994a22;color:var(--t-grn)}.o-miss{background:#d42f2f22;color:var(--t-red)}.o-pen{background:var(--soft);color:var(--mut)}
+.toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,200px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;transition:transform .25s;width:max-content;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+footer{padding:10px 0 26px;color:var(--mut);font-size:13px}
+@media(max-width:420px){.sc h3{font-size:24px}.ring,.ring svg{width:64px;height:64px}.deal .cn{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.upd{font-size:13px;opacity:.8;margin-top:8px}
+.loading{padding:40px 16px;text-align:center;color:var(--mut)}
+.feedrow{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#feed"><i>TG</i>Transfer Gossip</a>
+  <span class="pl">Premier League</span>
+  <nav class="dnav" aria-label="Main"><a href="#feed" data-n="feed">Feed</a><a href="#sources" data-n="sources">Sources</a><a href="#how" data-n="how">How it works</a></nav>
+</div></header>
+
+<main>
+<section id="v-feed">
+  <div class="hero"><div class="wrap">
+    <h1>Transfer news you can <em>actually trust</em></h1>
+    <div class="cnt" id="cnt"></div><div class="upd" id="upd"></div>
+    <div class="hot">
+      <div class="hothd"><h2>Closest to done</h2><div class="arrows"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div></div>
+      <div class="rail" id="rail" tabindex="0" aria-label="Stories closest to done"></div>
+    </div>
+  </div></div>
+  <div class="wrap layout">
+    <div>
+      <div class="tip" id="tip"><h2>How to read a story</h2><button class="xx" id="tipx" aria-label="Hide tip">×</button>
+        <div class="tipg">
+          <div><span class="sh"><b>91</b></span><strong>Source trust</strong>0 to 100, earned from what they got right</div>
+          <div><span class="ring" style="width:46px;height:46px"><svg viewBox="0 0 36 36" style="width:46px;height:46px"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--c-vl)" stroke-width="5" stroke-dasharray="80 95" stroke-linecap="round"/></svg></span><strong>How likely</strong>Chance the deal happens</div>
+          <div><span class="first" style="margin:12px 0">First reported</span><strong>Who broke it</strong>Credit goes to the original source</div>
+        </div></div>
+      <div class="clubs" id="clubs" role="group" aria-label="Filter by club"></div>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="Which sources"><button id="m-t" aria-pressed="true">Trusted only <span id="nt"></span></button><button id="m-a" aria-pressed="false">All rumours <span id="na"></span></button></div>
+        <label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="q" type="search" placeholder="Search a player or club" aria-label="Search a player or club" autocomplete="off"></label>
+      </div>
+      <div class="lvls" id="lvls" role="group" aria-label="Filter by how likely"></div>
+      <p class="hint" id="hint"></p>
+      <div id="list"></div>
+    </div>
+    <aside>
+      <div class="box"><h2>How likely is it?</h2><div class="lgd" id="legend"></div></div>
+      <div class="box"><h2>Most trusted right now</h2><div id="topsrc"></div></div>
+    </aside>
+  </div>
+</section>
+
+<section id="v-sources" hidden>
+  <div class="hero"><div class="wrap"><h1>Who gets it <em>right</em></h1><p style="margin:8px 0 0;opacity:.85;max-width:52ch">Every source is scored on claims that came true. Until a source has a track record, its shield is striped and shows a starting estimate.</p></div></div>
+  <div class="wrap" style="padding-top:16px;padding-bottom:32px">
+    <div class="chipsel" id="stype" role="group" aria-label="Source type"></div>
+    <div class="slist" id="slist"></div>
+  </div>
+</section>
+
+<section id="v-how" hidden>
+  <div class="hero"><div class="wrap"><h1>Two scores, <em>two jobs</em></h1><p style="margin:8px 0 0;opacity:.85;max-width:52ch">The shield rates the source. The ring rates the story.</p></div></div>
+  <div class="wrap how">
+    <div class="hb"><h2>The trust shield</h2><p>Every claim is checked against official club announcements. Bold calls like "here we go" count far more than "monitoring". Copying someone else earns nothing.</p><div class="bands" id="bands"></div></div>
+    <div class="hb"><h2>The likelihood ring</h2><p>Starts from the best source's record at that stage, rises when independent sources agree, and drops when a trusted one disagrees.</p><div class="lgd" id="legend2"></div></div>
+    <div class="hb"><h2>Reader stars</h2><p>You can rate sources 1 to 5. Stars sit next to the shield but never change it, because fans tend to mark down journalists who bring bad news. For now your stars are saved on this device; shared reader ratings are coming.</p><div class="bigstars">★★★★☆</div></div>
+    <div class="hb"><h2>Trusted only</h2><p>The feed opens on stories at Possible or above, from sources scoring 50+. Switch to All rumours to see the rest, faded so the difference is obvious.</p></div>
+    <div class="hb"><h2>Where the news comes from</h2><p>We read these feeds automatically every 15 minutes and link every headline back to the original. A deal only counts as official when BBC Sport or Sky Sports report it as completed.</p><div id="feeds" class="fine"></div></div>
+    <div class="hb"><h2>Early days</h2><p>Scores start from an editorial estimate of each outlet and move as their claims are settled. Expect them to change a lot during the January window. Our headline reader is automatic and sometimes misreads a story: use Flag to tell us.</p></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap" id="foot">Headlines belong to their publishers and link to the original story. Transfer Gossip is not affiliated with any club, league or outlet.</div></footer>
+
+<nav class="bnav" aria-label="Main">
+  <a href="#feed" data-n="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg>Feed</a>
+  <a href="#sources" data-n="sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>Sources</a>
+  <a href="#how" data-n="how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 4M12 17.5v.01"/></svg>How it works</a>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dtitle"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
