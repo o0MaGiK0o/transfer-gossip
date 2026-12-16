@@ -1,6 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 
-const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@", textNodeName: "#text", processEntities: true, htmlEntities: true });
+const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@", textNodeName: "#text", processEntities: false });
 
 const txt = (v) => {
   if (v == null) return "";
@@ -8,7 +8,9 @@ const txt = (v) => {
   if (typeof v === "object") return txt(v["#text"] ?? v.name ?? "");
   return String(v);
 };
-const strip = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—", hellip: "…", pound: "£", euro: "€" };
+const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e.toLowerCase()] ?? m);
+const strip = (s) => decode(decode(s.replace(/<!\[CDATA\[|\]\]>/g, "")).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 const arr = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
 // Returns [{ title, summary, link, author, date }] for RSS 2.0 or Atom (YouTube) feeds.
@@ -18,7 +20,7 @@ export function parseFeed(xml) {
     return arr(doc.rss.channel.item).map((i) => ({
       title: strip(txt(i.title)),
       summary: strip(txt(i.description)).slice(0, 400),
-      link: txt(i.link) || txt(i.guid),
+      link: decode(txt(i.link) || txt(i.guid)).trim(),
       author: strip(txt(i["dc:creator"]) || txt(i.author)),
       date: new Date(txt(i.pubDate) || txt(i["dc:date"]) || Date.now()).toISOString(),
     }));

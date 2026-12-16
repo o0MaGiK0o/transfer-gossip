@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { parseFeed, fetchText } from "./lib/feeds.mjs";
-import { extract, normName } from "./lib/extract.mjs";
+import { extract, normName, setNotPlayers } from "./lib/extract.mjs";
 import { buildSources, findConfirmations, scoreSources, buildStories, publicSources, sourceId } from "./lib/score.mjs";
 import { ALL } from "./lib/clubs.mjs";
 
@@ -18,6 +18,7 @@ fs.mkdirSync(DATA, { recursive: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "sources.json"), "utf8"));
+setNotPlayers(JSON.parse(fs.readFileSync(path.join(ROOT, "config", "not-players.json"), "utf8")).names);
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const writeJson = (f, v) => fs.writeFileSync(f, JSON.stringify(v));
 
@@ -68,17 +69,21 @@ async function main() {
       for (const it of items) {
         if (!it.title || !it.link) continue;
         if (/\bgossip\b/i.test(it.title) && feed.kind !== "Aggregator") continue; // round-ups of other papers' claims
-        const x = extract(it.title, it.summary, players);
+        const segs = feed.platform === "YouTube" ? it.title.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").split(/[!?+|:]|,\s|\s(?:and|AND|&)\s/).map((x) => x.trim()).filter((x) => x.length > 8) : [it.title];
+        for (const seg of segs) {
+        const x = extract(seg, it.summary, players);
         if (!x) continue;
         let author = feed.author || it.author || "";
+        author = author.replace(/^.*?@\S+\s*\((.*)\)\s*$/, "$1").replace(/\s+(at|in)\s+.*$/, "");
         author = author.split(/\s*(?:,| and | & |\|)\s*/)[0].replace(/^by\s+/i, "").trim();
         if (author.length > 40 || /\b(sport|staff|reporter|correspondent|agency|pa|reuters|media)\b/i.test(author)) author = "";
         const id = crypto.createHash("sha1").update(it.link + "|" + x.playerKey).digest("hex").slice(0, 16);
         st.claims++;
         if (have.has(id)) continue;
         have.add(id); added++;
-        claims.push({ id, feed: feed.id, outlet: feed.outlet, platform: feed.platform, author, src: sourceId(feed, author), title: it.title, link: it.link,
+        claims.push({ id, feed: feed.id, outlet: feed.outlet, platform: feed.platform, author, src: sourceId(feed, author), title: seg, link: it.link,
           date: new Date(Math.min(Date.parse(it.date) || NOW, NOW)).toISOString(), ...x });
+        }
       }
     } catch (e) {
       st.error = String(e.message || e).slice(0, 120);

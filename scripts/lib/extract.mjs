@@ -4,13 +4,13 @@ import { findClubs, clubWords, PL } from "./clubs.mjs";
 
 export const STAGES = { I: "Interest", T: "Talks or bid", A: "Agreement", D: "Done deal", N: "Deal off" };
 
-const TRANSFER_RE = /\b(transfers?|sign(s|ed|ing)?|bids?|deal|move|moves|target(s|ed|ing)?|loan|fee|talks|interest(ed)?|eye(s|ing)?|wants?|agree(s|d|ment)?|medical|here we go|join(s|ed|ing)?|swoop|approach|offers?|chase|race|linked|monitor(s|ing)?|scout(s|ed|ing)?|release clause|exit|depart(s|ure)?|leave|leaving|sell|sale|snap up|rival|pursuit|bid for|close in|completes?|seal(s|ed)?|switch|poach|hijack|plot(s|ting)?|consider(s|ing)?|keen|want|negotiat\w*|personal terms|£\d|€\d|\$\d)\b/i;
+const TRANSFER_RE = /\b(transfers?|sign|signed|signing|signs (for|on|a|deal)|bids?|target(s|ed|ing)?|loan|fee|talks|swoop|approach(es|ed)?|offers?|medical|here we go|agree(s|d|ment)?|personal terms|move (for|to)|interest(ed)? in|eye(s|ing)?|wants?|chase|race for|linked|release clause|exit|completes? (his |a |the )?(move|transfer|signing|switch|loan)|joins?|joined|snap(s|ped)? up|hijack|poach|pursuit|deal (for|to sign)|leaves? \S+( \S+)? for|monitor(s|ing)?|scout(s|ed|ing)?|enquir\w*|inquir\w*|close in|closing in|sale|rule[sd]? out|not for sale|£\d+(\.\d+)?m|€\d+(\.\d+)?m)\b/i;
 
-const NOT_TRANSFER_RE = /\b(new (contract|deal)|contract extension|extends? (his )?contract|signs? (a )?new|stays? until|injur(y|ed|ies)|ban(ned)?|charged|ticket|stadium|kit deal|sponsor|women'?s|wsl|u21|under-21|academy|preview|team news|player ratings|predicted line-?up|how to watch|live stream|quiz|fantasy|fpl|manager of the month|sacked|appointed (as )?(head coach|manager)|new manager|head coach|paper talk|live|blog|round-?up|every (done )?deal|ins and outs|winners and losers|ranked|ranking|best signings|worst signings|explained|verdict|takeaways|talking points|podcast|mailbag|q&a|quiz|tactical|watch:)\b/i;
+const NOT_TRANSFER_RE = /\b(new (contract|deal)|contract extension|extends? (his )?contract|signs? (a )?new|stays? until|injur(y|ed|ies)|ban(ned)?|charged|ticket|stadium|kit deal|sponsor|women'?s|wsl|u21|under-21|academy|preview|team news|player ratings|predicted line-?up|how to watch|live stream|quiz|fantasy|fpl|manager of the month|sacked|appointed (as )?(head coach|manager)|new manager|head coach|paper talk|live|blog|round-?up|every (done )?deal|ins and outs|winners and losers|ranked|ranking|best signings|worst signings|explained|verdict|takeaways|talking points|podcast|mailbag|q&a|quiz|tactical|watch:|hat-?trick|beat|beats|draw|draws|win over|defeat|thrash\w*|post-match|interview|relegation|takeover|consortium|press conference|reacts?|inside story|the story of|vote|files:|dilemma|audition|analysed|could sign|dream xi|xi|lines? up against|five|six|seven|eight|ten|top \d+|\d+ (players|targets|strikers|attackers|defenders|midfielders|signings|things)|everything we know|who is|what is|why|how)\b/i;
 
 const STAGE_RULES = [
   ["N", /\b(rule[sd]? out|not for sale|pull(s|ed)? out|collapse[sd]?|off the table|end(s|ed)? (their )?interest|turn(s|ed)? down|reject(s|ed)? (a )?move|snub(s|bed)?|stay(s|ing)? at|will not (sell|leave)|won'?t (sell|leave)|walk(s|ed)? away|abandon(s|ed)?|blocked|cool(s|ed)? interest|no longer|deal off|not happening|u-turn)\b/i],
-  ["D", /\b(here we go|complete(s|d)? (his |a |the )?(move|transfer|signing|loan|switch)|completes?|sign(s|ed)? for|joins?|joined|seal(s|ed)? (a |his )?(move|deal|transfer|switch)|confirm(s|ed)? (the )?(signing|arrival|deal)|unveil(s|ed)?|officially|done deal|has signed|have signed|signs? (a )?(\w+-year )?(deal|contract) (with|at)|arrives? at|loan move to)\b/i],
+  ["D", /\b(here we go|complete(s|d)? (his |a |the )?(move|transfer|signing|loan|switch)|completes?|sign(s|ed)? for|seal(s|ed)? (a |his )?(move|deal|transfer|switch)|confirm(s|ed)? (the )?(signing|arrival|deal)|unveil(s|ed)?|officially|done deal|has signed|have signed|joins (\p{Lu}|on loan)|joined (\p{Lu}|on loan)|signs? (a )?(\w+-year )?(deal|contract) (with|at)|arrives? at|loan move to|leaves? \S+( \S+)? for|confirm(s|ed)?\b.{0,40}\bsigning)\b/iu],
   ["A", /\b(agree(s|d)?|agreement|close to|closing in|close(s)? in|on the verge|verge of|medical|personal terms|set to (join|sign|complete)|poised to|nearing|deal in place|fee agreed|terms agreed|green light|finalis(e|ing|ed)|finaliz(e|ing|ed)|advanced talks|imminent|edge closer)\b/i],
   ["T", /\b(bids?|offers?|talks|negotiat\w*|approach(es|ed)?|submit(s|ted)?|tabled?|rejected|opening offer|enquir(y|ies|e|ed)|inquir(y|ies|e|ed)|contact|make move|launch(es|ed)?|in for|discussions?|£\d+|€\d+)\b/i],
 ];
@@ -24,7 +24,7 @@ const STOP = new Set(("The A An And Or But Of In On At To For From With By As Is
   "Boss Manager Coach Head Star Striker Winger Midfielder Defender Goalkeeper Keeper Forward Wonderkid Teenager Youngster Veteran Captain Legend " +
   "Former Ex Club Clubs Fans United City Town Albion Rovers Wanderers Athletic Hotspur Sporting Real Inter AC FC CF SC Sport Sky BBC Mail Sun " +
   "Mirror Times Telegraph Guardian Independent Athletic Romano Fabrizio Plus Also New Big Huge Top First Last Next Every All It He His They Their " +
-  "This That These Those Should Would I You We Us Our My Me Exclusive Video Podcast Mailbag Ask Q&A Five Ten Three Two Four One Million").split(/\s+/));
+  "This That These Those Should Would I You We Us Our My Me Exclusive Video Podcast Mailbag Ask Q&A Five Ten Three Two Four One Million Inside Sir St Stamford Bridge Park Lane Road Red Devils South North East West American European African Asian Centre Back Left Right More Links Only Fools Glazers Old Trafford Anfield Emirates Etihad Selhurst Molineux Goodison Hill Dickinson Board Owner Owners Chairman Director Sporting Chief Executive CEO Ratcliffe INEOS PIF Takeover Truth Alert Priority Surprise Decision Decisions Story Exit Gone Out In Bid Offer Clause Billion Billions Kop Kids Hibs Legend Icon Pundit Hero Villain Agent Agents Talks Deal Deals Target Targets Signings Interest Report Reports Sources Insider Insiders Confirm Confirms Confirmed").split(/\s+/));
 
 const PARTICLES = new Set(["de", "da", "di", "dos", "das", "do", "van", "von", "der", "den", "ter", "le", "la", "el", "al", "bin", "ben", "mac", "st"]);
 
@@ -71,11 +71,16 @@ const FROM_BEFORE = /\b(from|leave|leaves|leaving|quit|quits|exit|exits|depart|d
 const SELLER_AFTER = /^(?:['’]s)?\s+(star|defender|centre-back|centre back|full-back|left-back|right-back|midfielder|playmaker|striker|forward|winger|attacker|keeper|goalkeeper|player|youngster|wonderkid|teenager|talent|captain|ace|man|duo|pair|loanee|outcast|forgotten man)\b/i;
 const BUYER_AFTER = /^(?:['’]s)?\s+(?:are |is |have |has |had |will |could |would |make |made |set |now |lead |in |also |still |ready |prepare |preparing |plan |planning |considering |open |opened |hold |held |submit |submitted |eye|want|target|bid|agree|plot|consider|chase|clos|join|move|weigh|line|sign|seal|land|final|confirm|swoop|offer|keen|interest|monitor|scout|launch|table|approach|reignite|revive|enter|step|turn|hijack|beat|win|rival|race|pursue|push|accelerate|explore|ask|enquire|inquire|contact|identify|identified|shortlist|track|tracking|rule|pull|reject|snub)/i;
 
+const DESC_TAIL = /\s*(?:['’]s\s*)?(?:\b(?:star|ace|forward|striker|winger|attacker|defender|centre-back|centre back|full-back|left-back|right-back|midfielder|playmaker|goalkeeper|keeper|wonderkid|teenager|youngster|talent|captain|international|outcast|loanee|man|duo|\d+-year-old|£?€?\d+(?:\.\d+)?m(?:-rated)?|-rated|rated|record|young|teenage|former|ex|veteran|in-demand|exciting|highly-rated|french|spanish|brazilian|german|dutch|portuguese|italian|argentine|english|belgian|nigerian|ghanaian|senegalese|norwegian|danish|swedish|swiss|croatian|serbian|polish|turkish|japanese|korean|american|uruguayan|colombian|ecuadorian|mexican|scottish|welsh|irish)\b\s*)+$/i;
+let NOT_PLAYERS = new Set();
+export function setNotPlayers(list) { NOT_PLAYERS = new Set(list.map(normName)); }
+const ROLE_BEFORE = /\b(boss|manager|coach|head coach|chairman|owner|director|chief|pundit|legend|icon|agent|presenter|journalist|reporter|referee|ref|says|by)\s+$/i;
+
 export function extract(title, summary, players) {
   const t = fixCaps((title || "").replace(/\s+/g, " ").trim());
   if (!t || NOT_TRANSFER_RE.test(t)) return null;
   const text = t;
-  if (!TRANSFER_RE.test(text) && !TRANSFER_RE.test(summary || "")) return null;
+  if (!TRANSFER_RE.test(text)) return null;
 
   let clubs = findClubs(text);
   // Pick the player.
@@ -84,22 +89,42 @@ export function extract(title, summary, players) {
   for (const r of runs) {
     let score = 0, known = null;
     const key = normName(r.name);
+    if (NOT_PLAYERS.has(key) || [...NOT_PLAYERS].some((n) => n.endsWith(" " + key) && r.n === 1)) continue;
     known = players?.byName.get(key) || (r.n === 1 ? players?.bySurname.get(key) : null) || null;
+    if (!known && r.n >= 2) { // "Mauricio Pochettino" style: try the surname alone against squads
+      const last = normName(r.name.split(" ").slice(-1)[0]);
+      const k2 = players?.bySurname.get(last);
+      if (k2 && normName(k2.name).startsWith(normName(r.name.split(" ")[0]))) known = k2;
+    }
     if (known) score += 4;
     else if (r.n >= 2 && r.n <= 4) score += 1;
     else continue; // single unknown word: too risky
-    const before = text.slice(Math.max(0, r.start - 30), r.start);
+    // Context before the name, ignoring club names and descriptions ("for Celtic forward ...").
+    let before = text.slice(0, r.start);
+    for (let i = 0; i < 4; i++) {
+      const b2 = before.replace(DESC_TAIL, "");
+      const c = clubs.find((c) => c.end >= b2.trimEnd().length - 0 && c.end <= b2.length && b2.slice(c.end).trim() === "");
+      before = c ? b2.slice(0, c.start) : b2;
+      if (!c && b2 === before) break;
+    }
+    before = before.slice(-30);
     const after = text.slice(r.end, r.end + 25);
-    if (/\b(sign|signs|signing|want|wants|eye|eyes|target|targets|for|chase|chasing|approach|land|bid for|move for|interest in|on|offer for|deal for|talks for|race for|swoop for|loan for|pursuit of)\s+$/i.test(before)) score += 2;
-    if (/^\s*(to|joins?|completes?|signs?|set|close|agrees?|has|have|is|undergoes|medical|deal|move|transfer|loan|could|would|will|in|on|keen|open|wants? (to )?(leave|join|move|exit))\b/i.test(after)) score += 1;
+    if (/\b(sign|signs|signing|signing of|want|wants|eye|eyes|target|targets|for|chase|chasing|approach|land|lands|bid for|move for|interest in|on|in on|offer for|deal for|talks for|race for|swoop for|loan for|pursuit of|over|sale of|of|plot|plots|eyeing|monitor|monitoring|scout|scouting|snap up|hijack|poach|seal)\s*$/i.test(before)) score += 2;
+    if (/^\s*(to (join |sign for )?(\p{Lu})|joins?|completes?|signs? for|seals?|undergoes|medical|transfer|loan|move|deal|bid|exit|agrees?|set to (join|sign|leave|move))/iu.test(after)) score += 2;
+    else if (/^\s*(set|close|has|have|is|could|would|will|in|on|keen|open|wants? (to )?(leave|join|move|exit))\b/i.test(after)) score += 1;
     if (/^\s*(says?|said|admits?|reveals?|insists?|confirms?|explains?|hails?|praises?|responds?|claims?|warns?|urges?|tells?|addresses|speaks|press conference|on why|believes?)\b/i.test(after)) score -= 4;
     if (/^\s*:\s*/.test(after)) score -= 2; // "Arteta: ..."
+    if (ROLE_BEFORE.test(before)) score -= 5;
+    if (!known && /^['’]s\b/.test(text.slice(r.end, r.end + 2))) score -= 2; // "Pochettino's dream XI"
+    if (!known && score < 3) continue; // unknown names need clear transfer-target wording around them
     if (!best || score > best.score) best = { ...r, score, known };
   }
   if (!best || best.score <= 0) return null;
 
   // Club roles.
   let from = null, to = null;
+  // "former Arsenal star", "ex-Newcastle man": history, not part of this deal.
+  clubs = clubs.filter((c) => !/\b(former|ex-?|once of)\s*$/i.test(text.slice(Math.max(0, c.start - 10), c.start)));
   for (const c of clubs) {
     const before = text.slice(Math.max(0, c.start - 25), c.start);
     const after = text.slice(c.end, c.end + 40);
@@ -130,11 +155,11 @@ export function extract(title, summary, players) {
   for (const [s, re] of STAGE_RULES) if (re.test(text)) { stage = s; break; }
   if (stage === "I" && summary) for (const [s, re] of STAGE_RULES.slice(1)) if (re.test(summary.slice(0, 200)) && s !== "D") { stage = s; break; }
   // "Ipswich sign X" in a headline is a completed deal; "want to sign X" is not.
-  if (stage === "I" && /\b(sign|signs|signed|land|lands|landed|snap(s|ped)? up)\b/i.test(text) &&
+  if (stage === "I" && /\b(sign|signs for|signed|land|lands|landed|snap(s|ped)? up)\b/i.test(text) &&
       !/\b(to|want|wants|eye|eyes|could|plot|plots|keen|hope|hopes|try|plan|plans|consider|race|bid|chase|look|looking|ready|set|move|bid)\s+(\w+\s+)?(sign|land|snap)/i.test(text)) stage = "D";
   // "rejected bid" is still talks, not a dead deal.
   if (stage === "N" && /\b(reject(s|ed)? (a |an |their |opening )?(£|€|\$)?[\w-]*\s*(bid|offer))\b/i.test(text)) stage = "T";
 
-  const player = known ? known.name : best.name;
+  const player = known && best.n === 1 ? (known.name.split(" ").length === 2 ? known.name : known.web) : best.name;
   return { player, playerKey: known ? "fpl" + known.id : normName(best.name), pos: known?.pos || "", from, to, stage };
 }
