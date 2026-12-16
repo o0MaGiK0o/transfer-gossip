@@ -35,6 +35,19 @@ export function buildSources(claims, cfg) {
     src[id].plat.add(feed.platform || "Article");
     src[id].outlets.add(feed.outlet);
   }
+  // Every outlet we read and every named journalist we track is listed, even before their first claim.
+  for (const feed of cfg.feeds) {
+    const id = feed.author ? sourceId(feed, feed.author) : sourceId(feed, "");
+    if (src[id]) continue;
+    src[id] = { id, name: feed.author || feed.outlet, outlet: "", role: feed.author ? cfg.journalists[feed.author]?.role || "Journalist" : feed.kind === "Aggregator" ? "Rumour round-up" : "News desk",
+      kind: feed.kind === "Aggregator" ? "Aggregator" : feed.author ? "Journalist" : "Media outlet", tier: feed.tier, prior: prior[feed.tier] ?? prior.unrated,
+      plat: new Set([feed.platform || "Article"]), outlets: new Set([feed.outlet]), aggregator: feed.kind === "Aggregator" };
+  }
+  for (const [name, j] of Object.entries(cfg.journalists)) {
+    const id = sourceId({ id: "x" }, name);
+    if (src[id]) continue;
+    src[id] = { id, name, outlet: j.outlet || "", role: j.role, kind: "Journalist", tier: j.tier, prior: prior[j.tier], plat: new Set(["Article"]), outlets: new Set(j.outlet ? [j.outlet] : []), aggregator: false };
+  }
   return src;
 }
 

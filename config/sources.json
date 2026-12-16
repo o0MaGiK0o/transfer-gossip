@@ -154,51 +154,63 @@
   "journalists": {
     "David Ornstein": {
       "tier": 1,
-      "role": "Football news correspondent"
+      "role": "Football news correspondent",
+      "outlet": "The Athletic"
     },
     "Fabrizio Romano": {
       "tier": 1,
-      "role": "Transfer reporter"
+      "role": "Transfer reporter",
+      "outlet": ""
     },
     "Simon Stone": {
       "tier": 1,
-      "role": "Chief football news reporter"
+      "role": "Chief football news reporter",
+      "outlet": "BBC Sport"
     },
     "Kaveh Solhekol": {
       "tier": 1,
-      "role": "Chief reporter"
+      "role": "Chief reporter",
+      "outlet": "Sky Sports"
     },
     "Sami Mokbel": {
       "tier": 2,
-      "role": "Football news reporter"
+      "role": "Football news reporter",
+      "outlet": "BBC Sport"
     },
     "Dharmesh Sheth": {
       "tier": 2,
-      "role": "Transfer correspondent"
+      "role": "Transfer correspondent",
+      "outlet": "Sky Sports"
     },
     "Matt Law": {
       "tier": 2,
-      "role": "Chief football news correspondent"
+      "role": "Chief football news correspondent",
+      "outlet": "The Telegraph"
     },
     "John Percy": {
       "tier": 2,
-      "role": "Northern football correspondent"
+      "role": "Northern football correspondent",
+      "outlet": "The Telegraph"
     },
     "Mike McGrath": {
       "tier": 2,
-      "role": "Senior football correspondent"
+      "role": "Senior football correspondent",
+      "outlet": "The Telegraph"
     },
     "Sam Lee": {
       "tier": 2,
-      "role": "Manchester City correspondent"
+      "role": "Manchester City correspondent",
+      "outlet": "The Athletic"
     },
     "Laurie Whitwell": {
       "tier": 2,
-      "role": "Senior football writer"
+      "role": "Senior football writer",
+      "outlet": "The Athletic"
     },
     "Ben Jacobs": {
       "tier": 2,
-      "role": "Football reporter"
+      "role": "Football reporter",
+      "outlet": "talkSPORT"
     }
   }
 }

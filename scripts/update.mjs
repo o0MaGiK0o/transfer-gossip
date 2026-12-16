@@ -85,6 +85,8 @@ async function main() {
     if (/\bgossip\b/i.test(it.title) && feed.kind !== "Aggregator") continue; // round-ups of other papers' claims
     const segs = feed.platform === "YouTube" && !/here we go/i.test(it.title) ? it.title.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").split(/[!?+|:]|,\s|\s(?:and|AND|&)\s/).map((x) => x.trim()).filter((x) => x.length > 8) : [it.title];
     let author = feed.author || it.author || "";
+    // Credit a tracked journalist named in the headline or summary, e.g. "David Ornstein's ..." in The Athletic.
+    if (!feed.author) { const named = Object.keys(cfg.journalists).find((n) => (it.title + " " + it.summary).includes(n) && (!cfg.journalists[n].outlet || cfg.journalists[n].outlet === feed.outlet)); if (named) author = named; }
     author = author.replace(/^.*?@\S+\s*\((.*)\)\s*$/, "$1").replace(/\s+(at|in)\s+.*$/, "");
     author = author.split(/\s*(?:,| and | & |\|)\s*/)[0].replace(/^by\s+/i, "").trim();
     if (author.length > 40 || /\b(sport|staff|reporter|correspondent|agency|pa|reuters|media)\b/i.test(author)) author = "";
@@ -119,7 +121,7 @@ async function main() {
   writeJson(path.join(DATA, "items.json"), pruned);
   writeJson(path.join(OUT, "stories.json"), {
     generated: new Date(NOW).toISOString(), clubs, stories,
-    sources: publicSources(sources).filter((s) => used.has(s.id) || s.settled > 0),
+    sources: publicSources(sources),
     feeds: status.sort((a, b) => a.id.localeCompare(b.id)),
     stats: { claims: kept.length, settled: confirmations.length, players: players.count },
   });

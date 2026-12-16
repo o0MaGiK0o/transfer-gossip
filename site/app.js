@@ -109,7 +109,7 @@ function renderStatic() {
 }
 const myStars = (s) => store.r[s.id] || 0;
 function renderSide() {
-  const row = (s) => { const r = myStars(s); return `<button class="srow" data-src="${s.id}">${shield(s)}<span class="nm"><strong>${esc(s.name)}</strong><span>${esc(s.kind)}${s.outlet ? " · " + esc(s.outlet) : ""}</span></span><span class="rd"><b>${r ? r + "★" : "–"}</b>${r ? "you" : "rate"}</span></button>`; };
+  const row = (s) => { const r = myStars(s); return `<button class="srow" data-src="${s.id}">${shield(s)}<span class="nm"><strong>${esc(s.name)}</strong><span>${esc(s.kind)}${s.outlet ? " · " + esc(s.outlet) : ""} · ${s.claims ? s.claims + " claim" + (s.claims > 1 ? "s" : "") : "no claims yet"}</span></span><span class="rd"><b>${r ? r + "★" : "–"}</b>${r ? "you" : "rate"}</span></button>`; };
   $("topsrc").innerHTML = [...S].filter((s) => !s.aggregator).sort((a, b) => b.score - a.score || b.claims - a.claims).slice(0, 5).map(row).join("") + `<p class="fine" style="margin:10px 0 0">Striped shields are starting estimates. They become earned scores once enough of a source's claims are settled.</p>`;
   const kinds = ["", ...new Set(S.map((s) => s.kind))];
   $("stype").innerHTML = kinds.map((k) => `<button class="lp" data-k="${k}" aria-pressed="${k === st.stype}">${k || "All"}</button>`).join("");
