@@ -1,4 +1,4 @@
-// Transfer Gossip front end. Reads data/stories.json, written every 15 minutes by the GitHub Action.
+// Transfer Gossip front end. Reads data/stories.json, written several times an hour by the GitHub Action.
 (async () => {
 const $ = (i) => document.getElementById(i);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
