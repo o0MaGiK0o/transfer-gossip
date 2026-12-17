@@ -29,6 +29,37 @@ const band = (s) => s >= 85 ? ["Gold standard", "--t-gold"] : s >= 70 ? ["Reliab
 let store = {}; try { store = JSON.parse(localStorage.getItem("tg") || "{}"); } catch (e) {}
 const save = () => { try { localStorage.setItem("tg", JSON.stringify(store)); } catch (e) {} };
 store.r = store.r || {}; store.pred = store.pred || {}; store.flag = store.flag || {};
+
+// Shared reader ratings (Supabase, see supabase/schema.sql). Each browser gets an invisible
+// anonymous sign-in, so one reader counts once per source and can change their stars.
+// Without config, or offline, stars stay on this device and sync later.
+const SB = window.TG_SUPABASE || {}, SHARED = !!(SB.url && SB.key), MIN_READERS = 3;
+let RS = {}; // source id -> { avg, n }
+store.rq = store.rq || {}; // stars waiting to be sent
+const sbFetch = (p, o = {}, tok) => fetch(SB.url.replace(/\/+$/, "") + p, { ...o, headers: { apikey: SB.key, "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}), ...(o.headers || {}) } });
+async function sbSession() {
+  const s = store.sb, now = Date.now() / 1000;
+  if (s?.at && s.exp > now + 60) return s;
+  let r = s?.rt ? await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: s.rt }) }) : null;
+  if (!r || (r.status >= 400 && r.status < 500)) r = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify({ data: {} }) });
+  if (!r.ok) throw new Error("Sign-in failed: " + r.status);
+  const j = await r.json();
+  store.sb = { at: j.access_token, rt: j.refresh_token, exp: j.expires_at || Math.floor(now) + (j.expires_in || 3600), uid: j.user?.id };
+  save(); return store.sb;
+}
+async function sendStars() {
+  const ids = Object.keys(store.rq); if (!ids.length) return;
+  const s = await sbSession();
+  const r = await sbFetch("/rest/v1/ratings?on_conflict=source_id,user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(ids.map((id) => ({ source_id: id, user_id: s.uid, stars: store.rq[id] }))) }, s.at);
+  if (r.status === 401) { store.sb.exp = 0; save(); }
+  if (!r.ok) throw new Error("Saving stars failed: " + r.status);
+  ids.forEach((id) => { if (store.rq[id] === store.r[id]) delete store.rq[id]; }); save();
+}
+async function loadRatings() {
+  const r = await sbFetch("/rest/v1/rpc/rating_summary", { method: "POST", body: "{}" });
+  if (r.ok) RS = Object.fromEntries((await r.json()).map((x) => [x.source_id, { avg: +x.avg, n: +x.n }]));
+}
+const readers = (s) => { const c = RS[s.id]; return c && c.n >= MIN_READERS ? c : null; };
 const shield = (s, cls = "", lbl = true) => {
   if (s.official) return `<span class="sh off ${cls}" style="--sc:var(--c-off)" title="Official club source"><b>✓</b>${lbl ? "<span>Official</span>" : ""}</span>`;
   const sc = s.score, [l, c] = band(sc);
@@ -110,7 +141,7 @@ function renderStatic() {
 }
 const myStars = (s) => store.r[s.id] || 0;
 function renderSide() {
-  const row = (s) => { const r = myStars(s); return `<button class="srow" data-src="${s.id}">${shield(s)}<span class="nm"><strong>${esc(s.name)}</strong><span>${esc(s.kind)}${s.outlet ? " · " + esc(s.outlet) : ""} · ${s.claims ? s.claims + " claim" + (s.claims > 1 ? "s" : "") : "no claims yet"}</span></span><span class="rd"><b>${r ? r + "★" : "–"}</b>${r ? "you" : "rate"}</span></button>`; };
+  const row = (s) => { const r = myStars(s), c = readers(s); return `<button class="srow" data-src="${s.id}">${shield(s)}<span class="nm"><strong>${esc(s.name)}</strong><span>${esc(s.kind)}${s.outlet ? " · " + esc(s.outlet) : ""} · ${s.claims ? s.claims + " claim" + (s.claims > 1 ? "s" : "") : "no claims yet"}</span></span><span class="rd">${c ? `<b>${c.avg.toFixed(1)}★</b>${c.n} readers` : `<b>${r ? r + "★" : "–"}</b>${r ? "you" : "rate"}`}</span></button>`; };
   $("topsrc").innerHTML = [...S].filter((s) => !s.aggregator && !s.official).sort((a, b) => b.score - a.score || b.claims - a.claims).slice(0, 5).map(row).join("") + `<p class="fine" style="margin:10px 0 0">Striped shields are starting estimates. They become earned scores once enough of a source's claims are settled.</p>`;
   const kinds = ["", ...new Set(S.map((s) => s.kind))];
   $("stype").innerHTML = kinds.map((k) => `<button class="lp" data-k="${k}" aria-pressed="${k === st.stype}">${k || "All"}</button>`).join("");
@@ -126,14 +157,17 @@ const toast = (t) => { const el = $("toast"); el.textContent = t; el.classList.a
 const head = (bg, title, sub) => `<div class="shd" style="background:${bg}"><div class="grab"></div><button class="x" aria-label="Close">×</button><h2 id="dtitle">${title}</h2>${sub}</div>`;
 const OUT = { hit: ["Came true", "hit"], miss: ["Wrong", "miss"], official: ["Official", "hit"], void: ["Not scored", "pen"], pending: ["Pending", "pen"] };
 
+let curSrc = null;
 function openSource(id) {
-  const s = src(id), [l, bc] = band(s.score), mine = myStars(s);
+  const s = src(id), [l, bc] = band(s.score), mine = myStars(s), c = readers(s), allN = RS[s.id]?.n || 0;
+  curSrc = id;
   if (s.official) { open(head("var(--pitch2)", esc(s.name), `<div style="opacity:.85;margin-top:4px">${esc(s.role)}</div>`) + `<div class="sbd" style="text-align:center">${shield(s, "lg")}<p>Official club channels aren't scored. Their signing announcements are what settle everyone else's claims.</p><p class="fine">We read: ${esc(s.plat)}</p></div>`); return; }
   const cl = ST.flatMap((t) => t.c.filter((c) => c.src === s.id).map((c) => ({ t, c })));
   const rates = { I: "Interest", T: "Talks or bid", A: "Agreement", D: "Done deal" };
   open(head(`var(${s.provisional ? "--t-gry" : bc})`, esc(s.name), `<div style="opacity:.9;margin-top:4px">${esc(s.role || s.kind)}${s.outlet ? ", " + esc(s.outlet) : ""}</div>`) + `<div class="sbd">
    <div class="kv"><div class="kt"><span class="k">Trust score</span>${shield(s, "lg")}</div>
-   <div class="kt"><span class="k">Your rating</span><span class="v">${mine || "–"}</span><span class="bigstars">${"★".repeat(mine)}${"☆".repeat(5 - mine)}</span><span class="fine">Saved on this device · never changes the score</span></div></div>
+   <div class="kt"><span class="k">Your rating</span><span class="v">${mine || "–"}</span><span class="bigstars">${"★".repeat(mine)}${"☆".repeat(5 - mine)}</span><span class="fine">${SHARED ? "Counts once · never changes the score" : "Saved on this device · never changes the score"}</span></div></div>
+   ${SHARED ? `<p class="rdline">${c ? `Readers rate ${esc(s.name)} <b>${c.avg.toFixed(1)}★</b> from ${c.n} ratings` : allN ? `${allN} reader${allN > 1 ? "s have" : " has"} rated so far. The average shows from ${MIN_READERS}.` : "No reader ratings yet. Be the first."}</p>` : ""}
    <p class="fine">${s.aggregator ? "Round-up sites repeat other people's stories, so they earn no credit and never count towards Trusted only." : s.provisional ? `New source: the score is a starting estimate for ${esc(s.outlets?.[0] || s.name)} until enough of their claims are settled by official confirmations (${s.settled} so far, 15 needed).` : `Based on ${s.settled} weighted settled claims. Reader stars don't change this score.`}</p>
    <h3>How often they're right</h3>
    ${Object.entries(rates).map(([k, n]) => { const p = s.rates?.[k]; return p != null ? `<div class="hr"><span>${n}</span><span class="t"><i style="width:${p}%;background:var(${band(p)[1]})"></i></span><strong>${p}%</strong></div>` : `<div class="hr"><span>${n}</span><span class="fine">Not enough yet</span><span></span></div>`; }).join("")}
@@ -143,9 +177,16 @@ function openSource(id) {
    <h3 style="text-align:center">Would you trust ${esc(s.name)}?</h3>
    <div class="stars">${[1, 2, 3, 4, 5].map((n) => `<button data-star="${n}" class="${n <= mine ? "on" : ""}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
    <p class="fine" style="text-align:center">We read: ${esc(s.plat)}${s.outlets?.length ? " from " + esc(s.outlets.join(", ")) : ""}</p></div>`);
-  sh.querySelectorAll("[data-star]").forEach((b) => b.onclick = () => { store.r[s.id] = +b.dataset.star; save(); openSource(id); renderSide(); toast("Thanks! Your stars show beside the score, not in it."); });
+  sh.querySelectorAll("[data-star]").forEach((b) => b.onclick = async () => {
+    store.r[s.id] = +b.dataset.star; if (SHARED) store.rq[s.id] = store.r[s.id]; save(); openSource(id); renderSide();
+    if (!SHARED) { toast("Thanks! Your stars show beside the score, not in it."); return; }
+    try { await sendStars(); await loadRatings(); toast("Thanks! Your stars are added to the reader rating."); }
+    catch (e) { toast("Saved here. We'll add it to the reader rating next time you visit."); }
+    renderSide(); if (curSrc === id && sh.classList.contains("on")) openSource(id);
+  });
 }
 function openStory(id) {
+  curSrc = null;
   const s = ST.find((x) => x.id === id); if (!s) return; const cl = [...s.c].sort((a, b) => a.m - b.m); const p = store.pred[s.id];
   const n = new Set(s.c.map((c) => c.src)).size;
   const why = s.lv === "Official" ? `${/\(official\)/.test(s.conf?.by || "") ? "Announced by " + esc(s.conf.by.replace(" (official)", "")) : "Reported as completed by " + esc(s.conf?.by || "a trusted outlet")}. Every claim below is now scored.` : s.lv === "Disputed" ? "Trusted sources disagree, so it stays Disputed until one is proved right." : `Based on the strongest trusted report, with ${n} source${n === 1 ? "" : "s"} in total.`;
@@ -185,4 +226,8 @@ function route() {
 }
 addEventListener("hashchange", route);
 renderStatic(); renderFeed(); renderSide(); route();
+if (SHARED) (async () => {
+  try { await sendStars(); } catch (e) {}
+  try { await loadRatings(); renderSide(); if (curSrc && sh.classList.contains("on")) openSource(curSrc); } catch (e) {}
+})();
 })();

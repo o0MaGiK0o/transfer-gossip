@@ -185,6 +185,8 @@ aside h2{font-size:22px;margin-bottom:12px}
 .kt .k{font-size:13px;color:var(--mut);font-weight:600}
 .kt .v{font:800 44px/1 "Barlow Condensed"}
 .bigstars{color:#e8a600;font-size:22px;letter-spacing:2px}
+.rdline{text-align:center;margin:12px 0 0;font-size:15px}
+.rdline b{color:#b98400}
 .hr{display:grid;grid-template-columns:96px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
 .hr .t{height:14px;background:var(--line);border-radius:9px;overflow:hidden}
 .hr .t i{display:block;height:100%;border-radius:9px}
@@ -274,7 +276,7 @@ footer{padding:10px 0 26px;color:var(--mut);font-size:13px}
   <div class="wrap how">
     <div class="hb"><h2>The trust shield</h2><p>Every claim is checked against official club announcements. Bold calls like "here we go" count far more than "monitoring". Copying someone else earns nothing.</p><div class="bands" id="bands"></div></div>
     <div class="hb"><h2>The likelihood ring</h2><p>Starts from the best source's record at that stage, rises when independent sources agree, and drops when a trusted one disagrees.</p><div class="lgd" id="legend2"></div></div>
-    <div class="hb"><h2>Reader stars</h2><p>You can rate sources 1 to 5. Stars sit next to the shield but never change it, because fans tend to mark down journalists who bring bad news. For now your stars are saved on this device; shared reader ratings are coming.</p><div class="bigstars">★★★★☆</div></div>
+    <div class="hb"><h2>Reader stars</h2><p>Rate any source 1 to 5 and see what other readers think. Each reader counts once per source and can change their mind. The reader rating sits next to the shield but never changes it, because fans tend to mark down journalists who bring bad news.</p><div class="bigstars">★★★★☆</div></div>
     <div class="hb"><h2>Trusted only</h2><p>The feed opens on stories at Possible or above, from sources scoring 50+. Switch to All rumours to see the rest, faded so the difference is obvious.</p></div>
     <div class="hb"><h2>Where the news comes from</h2><p>We read these feeds automatically several times an hour and link every headline back to the original. A deal counts as official when the club announces it on its own channel, or when BBC Sport or Sky Sports report it as completed. Journalists' Bluesky posts are only read from accounts with Bluesky's verified badge.</p><div id="feeds" class="fine"></div></div>
     <div class="hb"><h2>Early days</h2><p>Scores start from an editorial estimate of each outlet and move as their claims are settled. Expect them to change a lot during the January window. Our headline reader is automatic and sometimes misreads a story: use Flag to tell us.</p></div>
@@ -293,6 +295,7 @@ footer{padding:10px 0 26px;color:var(--mut);font-size:13px}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dtitle"></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
